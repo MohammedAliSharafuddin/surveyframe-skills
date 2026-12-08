@@ -63,13 +63,15 @@ if (nrow(number_result) == 0L) {
 
 apa_path <- file.path(evidence, "apa-results.tsv")
 if (!file.exists(apa_path)) stop("Evidence lacks apa-results.tsv", call. = FALSE)
-apa <- utils::read.delim(apa_path, quote = "\"", check.names = FALSE,
+apa <- utils::read.delim(apa_path, quote = "\"", check.names = FALSE, na.strings = NULL,
                          stringsAsFactors = FALSE)
-if (!all(c("result_id", "apa_text") %in% names(apa))) {
+if (!nrow(apa) || !all(c("result_id", "apa_text") %in% names(apa))) {
   stop("apa-results.tsv lacks result_id or apa_text", call. = FALSE)
 }
-wording_supported <- vapply(apa$apa_text, function(sentence) {
-  grepl(sentence, draft_text, fixed = TRUE)
+report_text <- if ("report_text" %in% names(apa)) apa$report_text else apa$apa_text
+complete <- if ("status" %in% names(apa)) apa$status == "complete" else nzchar(trimws(apa$apa_text))
+wording_supported <- vapply(report_text, function(sentence) {
+  nzchar(trimws(sentence)) && grepl(sentence, draft_text, fixed = TRUE)
 }, logical(1))
 wording_result <- data.frame(
   check = "wording",
@@ -77,7 +79,10 @@ wording_result <- data.frame(
   status = ifelse(wording_supported, "PASS", "FAIL"),
   stringsAsFactors = FALSE
 )
-result <- rbind(number_result, wording_result)
+disposition <- data.frame(check = rep("result complete", nrow(apa)),
+                          item = apa$result_id,
+                          status = ifelse(complete, "PASS", "FAIL"))
+result <- rbind(number_result, wording_result, disposition)
 dir.create(dirname(output), recursive = TRUE, showWarnings = FALSE)
 utils::write.table(result, output, sep = "\t", row.names = FALSE, quote = FALSE)
 fail_count <- sum(result$status == "FAIL")

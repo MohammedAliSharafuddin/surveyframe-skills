@@ -12,8 +12,7 @@
 # run-summary.tsv (inputs with MD5 checksums, version, times, seed, counts),
 # and instrument-validation.rds when the instrument is invalid.
 #
-# Exit status: 0 saved with no warnings; 1 saved, but warnings.txt is not
-# empty and the researcher must read it; 2 could not run (bad arguments,
+# Exit status: 0 complete; 1 saved with warnings or incomplete results; 2 could not run (bad arguments,
 # missing files, invalid instrument, or a response coding error).
 
 # Standard preamble: --help prints the header above and exits 0; any error exits 2.
@@ -95,10 +94,23 @@ results <- withCallingHandlers(
   warning = capture_warning
 )
 finished <- format(Sys.time(), tz = "UTC", usetz = TRUE)
-apa <- surveyframe::sframe_apa(results)
+apa <- as.character(surveyframe::sframe_apa(results))
+block_error <- vapply(results, function(block) {
+  if (is.null(block$error)) "" else paste(block$error, collapse = " ")
+}, character(1))
+stopifnot(length(apa) == length(block_error))
+apa[is.na(apa)] <- ""
+status <- ifelse(nzchar(block_error), "failed",
+                 ifelse(nzchar(trimws(apa)), "complete", "unavailable"))
+reason <- ifelse(status == "failed", block_error,
+                 ifelse(status == "unavailable", "Surveyframe produced no result sentence.", ""))
+report_text <- ifelse(status == "complete", apa, paste0("Analysis ", status, ": ", reason))
+evidence_rows <- data.frame(result_id = names(results), apa_text = apa,
+                            status, reason, report_text)
+incomplete <- sum(status != "complete")
 
 saveRDS(results, file.path(output, "analysis-results.rds"))
-utils::write.table(data.frame(result_id = names(apa), apa_text = unname(apa)),
+utils::write.table(evidence_rows,
                    file.path(output, "apa-results.tsv"), sep = "\t",
                    row.names = FALSE, quote = TRUE, qmethod = "double", na = "")
 writeLines(unique(warnings_seen), file.path(output, "warnings.txt"), useBytes = TRUE)
@@ -110,6 +122,7 @@ summary_lines <- c(
   sprintf("seed\t%d", seed), input_lines,
   sprintf("response_rows\t%d", nrow(responses)),
   sprintf("result_count\t%d", length(results)),
+  sprintf("incomplete_count\t%d", incomplete),
   sprintf("warning_count\t%d", length(unique(warnings_seen)))
 )
 writeLines(summary_lines, file.path(output, "run-summary.tsv"), useBytes = TRUE)
@@ -118,4 +131,5 @@ if (length(unique(warnings_seen)) > 0L) {
   cat(sprintf("%d warnings saved to warnings.txt; read them before quoting results.\n",
               length(unique(warnings_seen))))
 }
-quit(status = if (length(unique(warnings_seen)) == 0L) 0L else 1L, save = "no")
+if (incomplete > 0L) cat(sprintf("%d incomplete analyses. See apa-results.tsv.\n", incomplete))
+quit(status = if (length(warnings_seen) || incomplete) 1L else 0L, save = "no")

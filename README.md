@@ -2,6 +2,10 @@
 
 Start with **a questionnaire review**, **a survey export check** or **a literature search**. The first two prompts work with files you attach to browser chat. Use R and Surveyframe when you want to validate an actual `.sframe`, run the declared analysis or render a report from saved evidence.
 
+**Quick links:** [LLM test prompts](TEST_PROMPTS.md) · [Study status template](STUDY_STATUS.md) · [Build and test tasks](BUILD_TASKS.md)
+
+To run the synthetic acceptance suite locally, run `Rscript --vanilla tests/free_workflow.R` from the repo root.
+
 ## 1. Review a questionnaire in ChatGPT, Claude or Qwen
 
 Copy and paste the whole block. It includes a synthetic example, so you can try it without uploading anything.
@@ -61,7 +65,7 @@ Rscript scripts/search_openalex.R "university library study room booking student
 
 Use a new output directory for each query. The command saves unreviewed results to `candidates.tsv` and the query, date and counts to `search.tsv`. It selects open-access articles and exposes reported PDF locations and licences for screening. You can set `OPENALEX_API_KEY` in the local environment for your own request budget. Keep the key out of chat, commands you share and version control. [OpenAlex authentication](https://help.openalex.org/api/authentication/)
 
-The search fetches **metadata and candidate PDF links**. The full workflow also needs relevance screening, licence verification for each PDF copy and saved downloads. That download and verification stage is still planned. See the [browser starter](BROWSER_START.md), [test results](VALIDATION.md) and [free research workflow](RESEARCH_WORKFLOW.md).
+The search fetches **metadata and candidate PDF links**. The full workflow also needs relevance screening, licence verification for each PDF copy and saved downloads. After a researcher verifies the licence and downloads a copy, `scripts/stage_literature.R` stages approved local PDFs from a screening TSV. Automatic download is pending. See the [browser starter](BROWSER_START.md), [test results](VALIDATION.md) and [free research workflow](RESEARCH_WORKFLOW.md).
 
 ## 4. Continue in Surveyframe
 

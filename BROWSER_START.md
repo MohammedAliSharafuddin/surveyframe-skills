@@ -2,7 +2,7 @@
 
 Upload this file to ChatGPT, Claude or Qwen, or paste the prompt below. For Qwen's web Code workspace you can also import the repository and ask it to read this file. This starter uses ordinary chat and uploaded files. It does not require a skill installer.
 
-Upload only material you are authorised to share. Use the synthetic example or a de-identified export for a first test. Keep the raw export unchanged. Save the returned study status in your own study folder and attach it when you resume.
+Upload only material you are authorised to share. Use the synthetic example or a de-identified export for a first test. Keep the raw export unchanged. Save the returned status using [the study template](STUDY_STATUS.md) and attach it when you resume.
 
 ## Paste this prompt
 

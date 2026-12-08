@@ -7,6 +7,8 @@ description: Use when someone says "analyse my survey", "alpha is low", "which i
 
 Run the analysis already declared in a validated surveyframe instrument and save an auditable evidence bundle. Do not choose tests from observed results.
 
+If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and add evidence paths and unresolved issues after the task.
+
 ## Match the request
 
 | Request | Do now | Stop when |
@@ -30,7 +32,7 @@ Run the analysis already declared in a validated surveyframe instrument and save
 8. Inspect assumption, quality, reliability, validity, and readiness results as applicable. Treat thresholds as diagnostics, not automatic item-deletion rules.
 9. Quote only values in saved evidence. Hand the evidence directory to `surveyframe-report`; do not draft the report here.
 
-Use `scripts/run_plan.R --instrument study.sframe --responses responses.csv --output evidence/run-YYYYMMDD`. For a bundled demonstration, use `--demo NAME` instead of the 2 input paths. Run `Rscript scripts/run_plan.R --help` rather than reading the script. Exit 0: saved without warnings. Exit 1: saved, but `warnings.txt` is not empty; show the warnings to the researcher before quoting any result. Exit 2: it could not run; show the error and stop.
+Use `scripts/run_plan.R --instrument study.sframe --responses responses.csv --output evidence/run-YYYYMMDD`. For a bundled demonstration, use `--demo NAME` instead of the 2 input paths. Run `Rscript scripts/run_plan.R --help` rather than reading the script. Exit 0: complete. Exit 1: evidence saved with warnings or incomplete analyses. Read `warnings.txt` and all dispositions in `apa-results.tsv` before quoting results. Exit 2: it could not run; show the error and stop.
 
 ## Why analysis n can be lower than the quality count
 

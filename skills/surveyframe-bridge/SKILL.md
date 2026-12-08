@@ -7,6 +7,8 @@ description: Use when someone says "import my Qualtrics export", "bring LimeSurv
 
 Use this skill after data collection on another platform. It proposes a reproducible column crosswalk, asks the researcher to approve it, then prepares responses for `read_responses()`.
 
+If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and add evidence paths and unresolved issues after the task.
+
 ## Match the request
 
 | Request | Do now | Stop when |
@@ -23,7 +25,7 @@ Use this skill after data collection on another platform. It proposes a reproduc
 3. Run `scripts/map_columns.R --input FILE --platform PLATFORM --output bridge/crosswalk.csv`. The script proposes names only. It never confirms meaning. It exits 1 by design, because every row awaits the researcher's decision; exit 2 means it could not run, so show the error and stop. `--help` lists the arguments.
 4. Compare every source column with the final surveyframe instrument. Record the item ID, stored values, labels, missing codes, multi-select handling, and any transformation. Mark each row `APPROVE`, `CHANGE`, `DROP`, or `HOLD`.
 5. Stop for researcher approval. Do not import a crosswalk containing `REVIEW` or `HOLD`.
-6. Write a separate, reproducible conversion script for the approved crosswalk. Never change the raw export. Keep platform timestamps, response IDs, durations, consent, and quality fields available for audit even when they are not questionnaire items.
+6. Use `scripts/apply_crosswalk.R RAW.csv APPROVED.csv STUDY.sframe NEW_OUTPUT_DIR` for approved CSV header mappings. For value recoding or restructuring, save a separate approved conversion script. Never change the raw export. Keep platform timestamps, response IDs, durations, consent, and quality fields available for audit even when they are not questionnaire items.
 7. Read the prepared copy with `read_responses()`. Save `sframe_response_problems()`, missing columns, row counts, and conversion decisions under `evidence/`.
 8. Resolve only documented data problems. Re-run the conversion and response checks from the unchanged raw export.
 9. Hand the validated response object and evidence directory to `surveyframe-analyse`.

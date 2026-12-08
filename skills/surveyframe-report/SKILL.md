@@ -7,6 +7,8 @@ description: Use when someone says "write the results section", "make an APA 7 t
 
 Use this skill to turn a completed analysis evidence directory into an APA 7 aligned Quarto report. If Quarto is unavailable, produce a plain Markdown fallback without changing the findings.
 
+If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and add evidence paths and unresolved issues after the task.
+
 ## Match the request
 
 | Request | Do now | Stop when |

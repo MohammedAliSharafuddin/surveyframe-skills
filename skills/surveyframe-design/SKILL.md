@@ -7,6 +7,8 @@ description: Use when someone says "help me design a questionnaire", "turn these
 
 Use this skill to turn a study objective and supported item wording into a validated surveyframe instrument. Do not collect responses or start analysis here.
 
+If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and add evidence paths and unresolved issues after the task.
+
 ## Match the request
 
 | Request | Do now | Stop when |

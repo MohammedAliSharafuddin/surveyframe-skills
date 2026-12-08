@@ -51,13 +51,17 @@ if (dir.exists(output) && length(list.files(output, all.files = TRUE,
 }
 dir.create(output, recursive = TRUE, showWarnings = FALSE)
 
-apa <- utils::read.delim(apa_path, quote = "\"", check.names = FALSE,
+apa <- utils::read.delim(apa_path, quote = "\"", check.names = FALSE, na.strings = NULL,
                          stringsAsFactors = FALSE)
 if (!all(c("result_id", "apa_text") %in% names(apa))) {
   stop("apa-results.tsv lacks result_id or apa_text", call. = FALSE)
 }
+if (!"report_text" %in% names(apa)) {
+  apa$report_text <- ifelse(nzchar(trimws(apa$apa_text)), apa$apa_text,
+                            "Analysis unavailable: the saved evidence has no result sentence.")
+}
 body <- unlist(lapply(seq_len(nrow(apa)), function(i) {
-  c(sprintf("## %s", apa$result_id[[i]]), "", apa$apa_text[[i]], "")
+  c(sprintf("## %s", apa$result_id[[i]]), "", apa$report_text[[i]], "")
 }), use.names = FALSE)
 markdown <- c(
   "# Results", "", body,
