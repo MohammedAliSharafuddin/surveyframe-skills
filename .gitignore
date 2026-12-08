@@ -1,0 +1,11 @@
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+.env
+.Renviron
+*.log
+logs/
+evidence/
+tests/out/
+.DS_Store

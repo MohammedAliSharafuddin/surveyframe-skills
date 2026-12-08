@@ -1,0 +1,71 @@
+---
+name: surveyframe-report
+description: Use when someone says "write the results section", "make an APA 7 table", "render my survey report", "turn the evidence log into a report", or "check every number in my draft".
+---
+
+# Report saved surveyframe evidence
+
+Use this skill to turn a completed analysis evidence directory into an APA 7 aligned Quarto report. If Quarto is unavailable, produce a plain Markdown fallback without changing the findings.
+
+## Match the request
+
+| Request | Do now | Stop when |
+|---|---|---|
+| "Write the results section" | Read the saved evidence, draft only supported statements, and cite each source file | The draft passes the number check |
+| "Make an APA 7 table" | Build the table from saved result fields and apply the rules reference | The table values trace to evidence |
+| "Render my report" | Run `render.R` with the evidence directory and requested format (Markdown, HTML, Word or PDF) | The rendered file or plain fallback is saved |
+| "Check my draft" | Run `check_numbers.R`, then inspect unsupported numbers in context | The check passes or each exception is documented |
+| "I don't code" | Run `surveyframe::launch_studio()`, guide the user to the report screen, choose the saved study and output format, then render | The user opens the saved report and evidence location |
+
+## Contract
+
+1. Work from a completed, read-only analysis directory under `evidence/`. Record its path and checksum-bearing run summary.
+2. Confirm that the instrument, response checks, analysis result object, `apa-results.tsv`, warnings, and run summary belong to the same run. Stop if inputs are mixed or incomplete.
+3. Read [references/apa7-rules.md](references/apa7-rules.md). Create a claim map linking each proposed result sentence, table cell, and figure annotation to a saved evidence field.
+4. Draft methods and results in plain language. Report the planned analyses, exclusions, uncertainty, assumptions, and null or failed results as supported. Do not add causal or general claims beyond the design.
+5. Use `sframe_apa()` output already saved by `surveyframe-analyse`. Use `sframe_format_result()` or `render_report()` only when their inputs and generated output are preserved in the same evidence run.
+6. Run `scripts/render.R --evidence DIR --output DIR --format md` for a plain report, or select a Quarto format when requested. Exit 2 means it could not run; show the error and the saved logs, then stop. It creates a Quarto source and renders it when Quarto is available. Otherwise it saves `report.md` and records the fallback.
+7. Run `scripts/check_numbers.R --draft FILE --evidence DIR --output FILE`. Exit 1 means at least one FAIL row in the output; exit 2 means it could not run. Resolve every unsupported number or document a narrow non-result exception outside the results prose.
+8. Visually inspect headings, tables, figures, captions, notes, page breaks, references, and accessibility in the requested output. Rendering success alone is not a visual check.
+9. Save the rendered report, source, number check, and inspection record. Hand them to the researcher for substantive approval.
+
+## Evidence rule
+
+The saved output is the evidence, not the chat. No statistic appears in chat or a report unless it is in the saved output under `evidence/`. A number-check pass is necessary but does not prove that a number has the correct meaning.
+
+## Real failure guide
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A reported value is absent from evidence | It was copied from console output, memory, or another run | Remove it or regenerate and save the correct analysis evidence |
+| A value passes the number check but describes the wrong group | Scalar matching ignored its label or source row | Check result ID, variable, group, unit, and statistic label in the claim map |
+| The report changes after rerendering | Inputs, dependency versions, or analysis artefacts were not fixed | Preserve checksums and versions, and render from one immutable evidence run |
+| Quarto is not found | The rendering engine is not installed or not on `PATH` | Keep the plain Markdown fallback and install Quarto only by user choice |
+| A table looks correct but is not interpretable | Labels, units, sample sizes, or table notes are missing | Add supported context and recheck every value |
+| A PDF or Word file renders with broken layout | Wide tables, figures, fonts, or page breaks exceed the format | Adjust presentation without changing results, rerender, and inspect again |
+
+## Not for
+
+- Designing the questionnaire. Use `surveyframe-design`.
+- Mapping platform data. Use `surveyframe-bridge`.
+- Running or changing analyses. Use `surveyframe-analyse`.
+
+## Common mistakes
+
+- Writing from memory before opening the evidence.
+- Treating a matching number as proof of a matching claim.
+- Omitting failed, null, or assumption results.
+- Adding decimal places not present in the saved result.
+- Calling the declared analysis plan a pre-registration.
+- Claiming APA 7 compliance from an automatic render alone.
+
+## Limits
+
+- The scripts check numeric provenance and rendering, not the substantive truth of a claim.
+- APA style depends on document context and target requirements; a researcher must inspect the final output.
+- The plain fallback preserves content but does not reproduce Word or PDF layout.
+- References, permissions, and accessibility need separate checks.
+
+## Optional read-only review
+
+Ask Codex to compare the claim map, draft, number-check output, and evidence files. Tell it: "Review only. Do not edit files. Report findings with file and line references, and distinguish unsupported numbers, semantic mismatches, and style suggestions."

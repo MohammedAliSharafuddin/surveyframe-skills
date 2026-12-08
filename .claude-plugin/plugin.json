@@ -1,0 +1,12 @@
+{
+  "name": "surveyframe-skills",
+  "version": "0.1.0",
+  "description": "Design, bring in, analyse and report questionnaire studies with the surveyframe R package. Works after Qualtrics, LimeSurvey, REDCap, Google Forms, SurveyMonkey and Kobo.",
+  "author": {
+    "name": "Mohammed Ali Sharafuddin"
+  },
+  "homepage": "https://github.com/MohammedAliSharafuddin/surveyframe-skills",
+  "repository": "https://github.com/MohammedAliSharafuddin/surveyframe-skills",
+  "license": "MIT",
+  "keywords": ["survey", "questionnaire", "psychometrics", "reliability", "factor-analysis", "apa", "r", "surveyframe"]
+}

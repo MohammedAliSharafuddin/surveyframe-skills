@@ -1,0 +1,3 @@
+record_id,redcap_event_name,satisfaction,services___1,services___2,survey_complete
+SYN001,baseline_arm_1,5,1,0,2
+SYN002,baseline_arm_1,4,1,1,2

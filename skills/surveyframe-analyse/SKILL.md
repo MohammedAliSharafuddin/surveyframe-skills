@@ -1,0 +1,89 @@
+---
+name: surveyframe-analyse
+description: Use when someone says "analyse my survey", "alpha is low", "which items load", "check validity", "run the declared analysis plan", or "I don't code but need results".
+---
+
+# Analyse validated survey responses
+
+Run the analysis already declared in a validated surveyframe instrument and save an auditable evidence bundle. Do not choose tests from observed results.
+
+## Match the request
+
+| Request | Do now | Stop when |
+|---|---|---|
+| "Run my analysis plan" | Validate the instrument and responses, run `run_analysis_plan()`, and save every result | The evidence bundle and run summary are saved |
+| "Alpha is low" | Run `sframe_reliability_results()` for the declared scale and inspect item diagnostics and keying | Evidence and researcher decisions are saved; do not drop items automatically |
+| "Which items load?" | Check `sframe_efa_readiness_results()`, then estimate a solution only if appropriate | Readiness supports the next step, or the limitation is recorded |
+| "Check validity" | Use the declared model and `sframe_validity_results()` with documented loadings and scores | The validity evidence and its inputs are saved |
+| "Export labelled data" | Use `export_responses()` with the validated responses and instrument | The exported file and format are recorded |
+| "I don't code" | Run `surveyframe::launch_studio()`, guide the user to load the study, open Analyse, review checks, and run the declared plan | SurveyStudio saves the results and the user knows where the files are |
+
+## Contract
+
+1. Create a dated, append-only directory under `evidence/`. Record the surveyframe version, input files and checksums, command, time, and random seed.
+2. Read the instrument with `read_sframe()` and validate it with `validate_sframe()`. Save its problems and notes. Stop if it is invalid.
+3. Read responses with `read_responses()`. Save response problems, missing columns, exclusions, row counts, and warnings. Stop on unresolved structural or coding errors.
+4. Confirm units, measurement levels, missingness, quality exclusions, and analysis family against [references/method-choice.md](references/method-choice.md). Follow the declared plan. Never select a method because it gives a preferred result.
+5. Score only declared scales with `score_scales()`. Confirm reverse keys and minimum-answer rules before interpretation.
+6. Run `run_analysis_plan()` with a fixed recorded seed. Use only current functions from [references/function-map.md](references/function-map.md) for targeted work.
+7. Save the complete result object, `sframe_apa()` strings, tables, figures, warnings, and a run summary. Do not rely on console text.
+8. Inspect assumption, quality, reliability, validity, and readiness results as applicable. Treat thresholds as diagnostics, not automatic item-deletion rules.
+9. Quote only values in saved evidence. Hand the evidence directory to `surveyframe-report`; do not draft the report here.
+
+Use `scripts/run_plan.R --instrument study.sframe --responses responses.csv --output evidence/run-YYYYMMDD`. For a bundled demonstration, use `--demo NAME` instead of the 2 input paths. Run `Rscript scripts/run_plan.R --help` rather than reading the script. Exit 0: saved without warnings. Exit 1: saved, but `warnings.txt` is not empty; show the warnings to the researcher before quoting any result. Exit 2: it could not run; show the error and stop.
+
+## Why analysis n can be lower than the quality count
+
+Keep 3 counts distinct:
+
+1. The response count is the number of rows received.
+2. The quality count for other analyses is the response count minus exclusions declared by the quality plan.
+3. The valid n for one result is the number of those retained respondents who also supplied the items that result needs. It can be lower because item answers are missing or a scale cannot be scored under its declared minimum-answer rule.
+
+Do not treat the quality count as the n for every statistic. Read the result's own `N`, `Valid N`, and `Missing` fields, and report its own n. Different analyses can have different valid samples.
+
+In surveyframe 0.4.3's bundled `likert_scale` demonstration, the quality result receives 55 rows and excludes 6, so its other-analysis count is 49. The scale descriptives then show `N = 49`, `Valid N = 41`, and `Missing = 8`. Those 8 are retained respondents without a usable scale score because of missing item answers; they are not 8 further quality exclusions.
+
+## Evidence rule
+
+The saved output is the evidence, not the chat. No statistic appears in chat or a report unless it is in the saved output under `evidence/`.
+
+## Real failure guide
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Reliability is unexpectedly low or negative | A reverse-keyed item was not declared, or values were reversed twice | Compare source key, scale definition, and coding; correct only a confirmed error and rerun |
+| A Likert item is rejected or omitted | Text labels do not match the declared ordered values | Return to the approved bridge value map and rerun validation |
+| Missingness is implausibly low | A sentinel such as `99` is treated as a valid score | Verify documentation, convert documented sentinels in the bridge, and rerun from raw data |
+| EFA readiness fails or is unstable | Sample, correlations, variation, or factor count is unsuitable | Save readiness evidence and report the limitation; do not force a solution |
+| A multi-select is one text variable | The export was not expanded into declared option columns | Return to `surveyframe-bridge` and approve an explicit mapping |
+| A plan result is absent | A required variable is missing, excluded, constant, or incompatible | Save its status and diagnostics, then resolve the data or record an amendment |
+| A result n is lower than the quality count | Some retained respondents lack answers required by that item, scale, or model | Read that result's `N`, `Valid N`, and `Missing`; report its own valid n rather than the quality count |
+
+## Not for
+
+- Designing questionnaire items. Use `surveyframe-design`.
+- Mapping a platform export. Use `surveyframe-bridge`.
+- Writing an APA 7 document. Use `surveyframe-report`.
+
+## Common mistakes
+
+- Calling the declared analysis plan a pre-registration.
+- Dropping items because alpha rises without a substantive decision and amendment record.
+- Treating clean console output as reproducible evidence.
+- Reporting only significant results.
+- Failing to separate exploratory analyses.
+- Using superseded names such as `reliability_report()` or `sframe_export_labelled()`.
+- Closing SurveyStudio after changing the questionnaire without using `Download .sframe` on the Report screen. `Save to Studio` hands the survey to the running Studio session by design and writes no file. Until surveyframe 0.4.4, download the file before closing, then validate the downloaded copy.
+- Leaving SurveyStudio running after the browser tab is closed. SurveyStudio 0.4.3 has no stop control. Stop it with Ctrl+C in the R console or terminal that runs `launch_studio()`. When Claude started it in the background, stop the R process itself, not only its wrapper: find it with `lsof -ti tcp:<port> -sTCP:LISTEN`, run `kill <pid>`, and confirm that nothing listens on the port and the Studio address no longer loads. Do not rely on `kill -INT`, which a background launch can ignore.
+
+## Limits
+
+- surveyframe cannot repair a weak design or non-representative sample.
+- Statistical thresholds do not replace substantive judgement.
+- Causal claims require a design that supports them.
+- Bundled demo results must be labelled as demonstrations.
+
+## Optional read-only review
+
+Ask Codex to compare the instrument, response checks, command, result summary, and quoted values. Tell it: "Review only. Do not edit files or rerun analyses. Report findings with file and line references, and distinguish confirmed defects from methodological questions."
