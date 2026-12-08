@@ -8,7 +8,9 @@ Copy and paste the whole block. It includes a synthetic example, so you can try 
 
 ```text
 Review my questionnaire using only the evidence below. Report the construct,
-wording issues, what the source establishes, and what is missing. Do not edit
+wording issues, what the source establishes, and what is missing. Separate
+observed issues from decisions that depend on the study design. When authorship
+is unknown, say “researcher-supplied wording, origin unverified”. Do not edit
 the questionnaire or supply substitute items under a published scale name.
 End with a short study status I can save.
 
@@ -19,7 +21,7 @@ The supplied source says “we administered the Example Booking Satisfaction
 Scale” but gives no items, scoring instructions or reuse terms.
 ```
 
-The expected result is **Source incomplete**, with a request for the original items and scoring instructions. For your own study, replace the example and attach any sources you are authorised to share.
+The expected result is **Source incomplete**. The example scale is fictional. State what the missing source would need to show in a real study. For your own study, replace the example and attach any sources you are authorised to share.
 
 ## 2. Check a survey export in browser chat
 

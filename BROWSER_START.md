@@ -19,6 +19,9 @@ Choose the matching task:
   wording problems from questions for the researcher. If a source names a
   published scale but omits its items or scoring, mark Source incomplete and
   name the missing material. Never supply substitute items under that name.
+  If authorship is unknown, record “researcher-supplied wording, origin
+  unverified”. Mark design-dependent decisions as questions for the researcher,
+  including routing and whether a construct needs multiple items.
   Leave my questionnaire unchanged unless I ask for edits. AI-assisted items
   are candidates and need appropriate review, pretesting and evaluation.
 - Check my survey export. Read or parse the actual CSV if tools allow. Report
@@ -69,9 +72,9 @@ For **Review my questionnaire**, paste this synthetic example:
 > established published scale. My supplied source says “we administered the
 > Example Booking Satisfaction Scale”. It does not include items or scoring.
 
-Expect **Source incomplete**. The review should ask for the actual source
-instrument and scoring instructions and preserve the researcher-supplied item
-as a candidate. The source excerpt is fictional.
+Expect **Source incomplete**. Preserve Q1 as researcher-supplied wording with
+unverified origin and describe what the original instrument and scoring guide
+would need to establish in a real study. The scale and excerpt are fictional.
 
 ## Hand off to Surveyframe
 
