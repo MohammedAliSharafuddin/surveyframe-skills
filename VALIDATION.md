@@ -11,3 +11,7 @@ Tested with surveyframe 0.4.3.
 
 The browser examples were simulated in Codex CLI. Compatibility with individual
 ChatGPT, Claude and Qwen web sessions is open for testing.
+
+## OpenAlex candidate search
+
+A live keyless search for university library study room booking student satisfaction saved 50 distinct unreviewed candidates. OpenAlex reported HTTPS PDF links and CC licences for 35 selected locations. These records were not screened for relevance and no PDFs were downloaded or verified. A blank query and an existing output directory both returned exit 2.

@@ -1,6 +1,6 @@
 # Surveyframe Skills research workflow
 
-This is the proposed study workflow. The existing skills cover questionnaire design, export mapping, analysis and reporting. The two-round design flow was exercised in Codex. OpenAlex retrieval, live platform integration and the complete study handoff still need implementation. See [VALIDATION.md](VALIDATION.md) for the Codex results.
+This is the proposed study workflow. The existing skills cover questionnaire design, export mapping, analysis and reporting. The two-round design flow was exercised in Codex. OpenAlex candidate metadata search is available in `scripts/search_openalex.R`. PDF verification and download, live platform integration and the complete study handoff still need implementation. See [VALIDATION.md](VALIDATION.md) for the Codex results.
 
 ## Start with the task the researcher has
 

@@ -1,29 +1,83 @@
-# Try Surveyframe in browser chat
+# Surveyframe Skills
 
-Use the [browser starter](BROWSER_START.md) in ChatGPT, Claude or Qwen to
-review a questionnaire or check a synthetic export without installing R.
-The [free research workflow](RESEARCH_WORKFLOW.md) shows how to continue
-into literature discovery, design, optional OSF preregistration, collection,
-analysis and reporting.
+Start with **a questionnaire review**, **a survey export check** or **a literature search**. The first two prompts work with files you attach to browser chat. Use R and Surveyframe when you want to validate an actual `.sframe`, run the declared analysis or render a report from saved evidence.
 
-# New to R?
+## 1. Review a questionnaire in ChatGPT, Claude or Qwen
 
-You can start without writing R code.
+Copy and paste the whole block. It includes a synthetic example, so you can try it without uploading anything.
 
-1. Install R from https://cloud.r-project.org/. Keep the default options.
-2. Install Claude Code, Codex, or the Claude desktop app with its Code tab. Follow the matching route below.
-3. Paste this prompt: `Check my computer with scripts/doctor.R --check. Do not install anything. Then help me design a questionnaire in SurveyStudio. I don't code.`
+```text
+Review my questionnaire using only the evidence below. Report the construct,
+wording issues, what the source establishes, and what is missing. Do not edit
+the questionnaire or supply substitute items under a published scale name.
+End with a short study status I can save.
 
-# surveyframe skills
+Synthetic example:
+Purpose: measure satisfaction with library room booking.
+Q1: How satisfied are you with the booking process? Options: 1 to 5.
+The supplied source says “we administered the Example Booking Satisfaction
+Scale” but gives no items, scoring instructions or reuse terms.
+```
 
-This free, MIT-licensed skill pack helps survey researchers design, bring in, analyse, and report questionnaire studies with the surveyframe R package. It works after Qualtrics, LimeSurvey, REDCap, Google Forms, SurveyMonkey, and Kobo. It does not replace those collection platforms or call their APIs.
+The expected result is **Source incomplete**, with a request for the original items and scoring instructions. For your own study, replace the example and attach any sources you are authorised to share.
 
-| If you need to | Use |
+## 2. Check a survey export in browser chat
+
+Download and attach [the synthetic CSV](skills/surveyframe-bridge/examples/google_forms_synthetic.csv), then paste this prompt. In a repo-enabled Qwen session, it can read that file directly.
+
+```text
+Check the attached Google Forms CSV, or read
+skills/surveyframe-bridge/examples/google_forms_synthetic.csv if this
+repository is open in your workspace. Parse the actual CSV. Report row and
+column counts, missing cells and exact duplicate rows. Check that the quoted
+comma in the services column stays within one field. Propose mappings only,
+flag uncertainty and leave the input unchanged. If you cannot read the file,
+say so. End with a short study status I can save.
+```
+
+The example has **2 rows, 4 columns, no missing cells and no exact duplicate rows**. Use synthetic or authorised de-identified data in web chat.
+
+## 3. Begin a literature search
+
+Paste this prompt and replace the sample statement with your problem. A browser chat needs search access or sources you supply.
+
+```text
+Start a literature search for this research problem: Students report
+difficulty booking university library study rooms and the library needs to
+know what to improve. Suggest a provisional research contribution and propose
+search terms. If search is available, run the search and save an initial
+shortlist with query, date, DOI or OpenAlex ID, and relevance. Distinguish
+citation metadata, full text read and a PDF with verified reuse terms. If
+search is unavailable, give me the search terms and ask for sources.
+```
+
+For a reproducible metadata search in an R session with `httr2` and internet access, run from the repository root:
+
+```sh
+Rscript scripts/search_openalex.R "university library study room booking student satisfaction" literature/openalex-first 50
+```
+
+Use a new output directory for each query. The command saves unreviewed results to `candidates.tsv` and the query, date and counts to `search.tsv`. It selects open-access articles and exposes reported PDF locations and licences for screening. You can set `OPENALEX_API_KEY` in the local environment for your own request budget. Keep the key out of chat, commands you share and version control. [OpenAlex authentication](https://help.openalex.org/api/authentication/)
+
+The search fetches **metadata and candidate PDF links**. The full workflow also needs relevance screening, licence verification for each PDF copy and saved downloads. That download and verification stage is still planned. See the [browser starter](BROWSER_START.md), [test results](VALIDATION.md) and [free research workflow](RESEARCH_WORKFLOW.md).
+
+## 4. Continue in Surveyframe
+
+| Task | Skill |
 |---|---|
-| Turn objectives and supported item wording into a validated instrument | `surveyframe-design` |
-| Map an exported response file to a surveyframe instrument | `surveyframe-bridge` |
-| Run the declared analysis plan and save auditable evidence | `surveyframe-analyse` |
-| Turn saved evidence into an APA 7 aligned report | `surveyframe-report` |
+| Design and validate a questionnaire with sourced items | `surveyframe-design` |
+| Map an exported response file | `surveyframe-bridge` |
+| Run a declared analysis and save evidence | `surveyframe-analyse` |
+| Prepare a report from saved evidence | `surveyframe-report` |
+
+Copy this prompt into a repo-enabled coding session once the skills are installed.
+
+```text
+Run Rscript scripts/doctor.R --check and tell me what is missing. Ask before
+installing anything. Use only the Surveyframe skill that matches my current
+task. Keep raw data unchanged and save results under evidence/. I prefer
+SurveyStudio if I can do this without writing R. My task is: [replace this line].
+```
 
 ## Before installing
 
