@@ -132,7 +132,7 @@ claude plugin marketplace add ./surveyframe-skills
 claude plugin install surveyframe-skills@surveyframe-skills
 ```
 
-Checked on 2026-12-10: a clean local snapshot passed `claude plugin validate` and installed with all 4 skills in an isolated configuration. The public marketplace route is being tested.
+Checked on 2026-12-10: the public marketplace route installed the plugin with all 5 skills in an isolated configuration.
 
 Start a fresh Claude Code session in a study folder and ask for one step, such as `Map this Qualtrics export to my surveyframe instrument. Stop for my approval before converting values.`
 
@@ -144,7 +144,7 @@ Install the skills for Codex with the skills command:
 npx skills add MohammedAliSharafuddin/surveyframe-skills -a codex
 ```
 
-Checked on 2026-12-10 from a clean local snapshot: the command copies the 4 skill folders to `.agents/skills/` in the current folder. It does not copy `scripts/doctor.R`. Run that check from a clone of this repository before using a skill. Start a fresh Codex session in the study folder.
+Checked on 2026-12-10 from the public repository: the command copies the 5 skill folders to `.agents/skills/` in the current folder. It does not copy `scripts/doctor.R`. Run that check from a clone of this repository before using a skill. Start a fresh Codex session in the study folder.
 
 ## Install in the Claude desktop Code tab
 
