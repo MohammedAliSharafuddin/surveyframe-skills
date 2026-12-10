@@ -1,6 +1,6 @@
 # Start with Surveyframe in browser chat
 
-Upload this file to ChatGPT, Claude or Qwen, or paste the prompt below. For Qwen's web Code workspace you can also import the repository and ask it to read this file. This starter uses ordinary chat and uploaded files. It does not require a skill installer.
+Upload this file to ChatGPT, Claude or Qwen. You can also paste the prompt below. For Qwen's web Code workspace you can also import the repository and ask it to read this file. This starter uses ordinary chat and uploaded files. It does not require a skill installer.
 
 Upload only material you are authorised to share. Use the synthetic example or a de-identified export for a first test. Keep the raw export unchanged. Save the returned status using [the study template](STUDY_STATUS.md) and attach it when you resume.
 
@@ -15,7 +15,7 @@ execute something, say so and identify what I can supply.
 Choose the matching task:
 - Review my questionnaire. Map each substantive item to its construct and
   supplied source. Record page, item identifier, exact or adapted wording,
-  response anchors, scoring, and permission or uncertainty. Separate observed
+  response anchors, scoring and permission or uncertainty. Separate observed
   wording problems from questions for the researcher. If a source names a
   published scale but omits its items or scoring, mark Source incomplete and
   name the missing material. Never supply substitute items under that name.
@@ -81,4 +81,4 @@ would need to establish in a real study. The scale and excerpt are fictional.
 If the session has a terminal, check `Rscript --version` and
 `Rscript scripts/doctor.R --check` before promising a run. Use the relevant
 skill only after the installed runtime supports it. Keep the study folder and
-use [the free workflow](RESEARCH_WORKFLOW.md) to continue.
+use the 4 skills listed in the [README](README.md) to continue.

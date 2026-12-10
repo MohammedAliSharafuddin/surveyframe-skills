@@ -1,16 +1,113 @@
-# Browser starter validation
+# Validation
 
-Tested with surveyframe 0.4.3.
+Run on 2026-12-07 from the repository root. Every R command ran serially in its own user scope with `MemoryMax=2500M`. The temporary output directory was outside the repository and contained synthetic or bundled demonstration data only.
 
-| Check | Result |
+Environment: R 4.6.0, surveyframe 0.4.3, Quarto 1.8.24, lavaan 0.7.3, psych 2.6.9 and haven 2.5.5.
+
+## Commands and results
+
+The validation used `RUN_DIR=$(mktemp -d /tmp/surveyframe-validation-XXXXXX)`.
+
+| Command | Result |
 |---|---|
-| Synthetic export | Parsed in R and in a fresh Codex CLI simulation. Two rows, four columns, no missing cells and no duplicate rows. The quoted comma remained in one field. |
-| Incomplete instrument source | Fresh Codex CLI simulation reported `Source incomplete`, retained the candidate wording and requested the source instrument and scoring rules. |
-| Analysis and reporting | The `likert_scale` demo saved five analysis results. Direct Markdown and Quarto HTML rendering each passed the check for 15 unique numeric tokens and five saved APA sentences. |
-| Optional OSF preparation | The `first_survey` demo generated 29 OSF answers and wrote a Markdown file locally. No registration was submitted. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript scripts/doctor.R --check` | PASS. All 6 checks were OK and the script reported ready. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript scripts/build_function_map.R` | PASS. Wrote 137 of the 139 current functions in 17 groups and 81 superseded names for surveyframe 0.4.3. The 2 left out are exported helpers on an internal help page. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-bridge/scripts/map_columns.R --input skills/surveyframe-bridge/examples/qualtrics_synthetic.csv --platform qualtrics --output "$RUN_DIR/qualtrics-crosswalk.csv"` | PASS. Wrote 10 rows, all marked `REVIEW`. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-bridge/scripts/map_columns.R --input skills/surveyframe-bridge/examples/limesurvey_synthetic.csv --platform limesurvey --output "$RUN_DIR/limesurvey-crosswalk.csv"` | PASS. Wrote 8 rows, all marked `REVIEW`. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-bridge/scripts/map_columns.R --input skills/surveyframe-bridge/examples/redcap_synthetic.csv --platform redcap --output "$RUN_DIR/redcap-crosswalk.csv"` | PASS. Wrote 6 rows, all marked `REVIEW`. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-bridge/scripts/map_columns.R --input skills/surveyframe-bridge/examples/google_forms_synthetic.csv --platform google-forms --output "$RUN_DIR/google-forms-crosswalk.csv"` | PASS. Wrote 4 rows, all marked `REVIEW`. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-bridge/scripts/map_columns.R --input skills/surveyframe-bridge/examples/surveymonkey_synthetic.csv --platform surveymonkey --output "$RUN_DIR/surveymonkey-crosswalk.csv"` | PASS. Wrote 8 rows, all marked `REVIEW`. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-bridge/scripts/map_columns.R --input skills/surveyframe-bridge/examples/kobo_synthetic.csv --platform kobo --output "$RUN_DIR/kobo-crosswalk.csv"` | PASS. Wrote 7 rows, all marked `REVIEW`. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-analyse/scripts/run_plan.R --demo likert_scale --output "$RUN_DIR/evidence"` | PASS. Saved 5 analysis results, APA text, a run summary and warnings output. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-report/scripts/render.R --evidence "$RUN_DIR/evidence" --output "$RUN_DIR/report" --format html` | PASS. Quarto rendered `report.html` and saved its source, logs and render summary. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-report/scripts/check_numbers.R --draft "$RUN_DIR/report/report.qmd" --evidence "$RUN_DIR/evidence" --output "$RUN_DIR/report/number-check.tsv"` | PASS. Checked 15 unique numbers and found 0 unsupported numbers. |
 
-The browser examples were simulated in Codex CLI. Compatibility with individual
-ChatGPT, Claude and Qwen web sessions is open for testing.
+## Summary
+
+PASS: 11 commands. ISSUE: 0. FAIL: 0.
+
+Every repository R script was executed. The bridge script was exercised on all 6 supplied platform examples. The analysis and reporting chain completed from bundled demonstration data to a rendered HTML report, and every number in the Quarto source appeared in the saved evidence.
+
+This validation establishes that the scripts ran on this machine with the stated examples. It does not establish that a real platform export will have the same layout, that a statistical claim has the correct substantive meaning or that a rendered report satisfies a target journal without human inspection.
+
+## Repair validation, report wording
+
+Run on 2026-12-07 after the Claude Desktop row 6 finding.
+
+| Command | Result |
+|---|---|
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-analyse/scripts/run_plan.R --demo likert_scale --output "$RUN_DIR/evidence"` | PASS. The TSV used doubled embedded quotes, and reading it returned the exact 5 `sframe_apa()` sentences. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-report/scripts/render.R --evidence "$RUN_DIR/evidence" --output "$RUN_DIR/report" --format html` | PASS. `report.qmd` preserved `For "Perceived organisation",` and Quarto rendered the report. |
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript skills/surveyframe-report/scripts/check_numbers.R --draft "$RUN_DIR/report/report.qmd" --evidence "$RUN_DIR/evidence" --output "$RUN_DIR/report/number-check.tsv"` | PASS. Checked 15 unique numbers and all 5 saved APA sentences, with 0 failures. |
+| The same wording check against a copy with the RQ1 construct wording changed | PASS as a negative control. The checker exited 1 and marked RQ1 wording `FAIL`. |
+
+## Repair validation, SurveyStudio design route
+
+Run on 2026-12-07 after the Claude Desktop row 7 finding.
+
+| Command | Result |
+|---|---|
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript -e 'surveyframe::launch_studio(screen="design", port=39393, host="127.0.0.1", launch.browser=FALSE)'` | PASS. The live 0.4.3 app opened on Design. Its sidebar contains separate Design and Plan entries, the Design header contains `Save to Studio` and there is no Review screen. The live page did not display a saved file location. |
+
+## Repair validation, analysis method names
+
+Run on 2026-12-07 after the Claude Desktop row 3 note.
+
+| Command | Result |
+|---|---|
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript -e 'ids <- surveyframe:::sframe_dispatch_methods(); x <- readLines("skills/surveyframe-design/references/analysis-methods.md"); rows <- grep("^\\| `", x, value=TRUE); doc <- gsub("`", "", unlist(regmatches(rows, gregexpr("`[^`]+`", rows)))); stopifnot(length(ids) == 59L, identical(ids, doc), "frequency" %in% doc, !"frequencies" %in% doc)'` | PASS. The 59 identifiers in `analysis-methods.md` exactly matched the installed surveyframe 0.4.3 dispatch registry; `frequency` was present and `frequencies` was absent. |
+
+## Repair validation, analysis sample counts
+
+Run on 2026-12-07 after the request to explain differing counts.
+
+| Command | Result |
+|---|---|
+| `systemd-run --user --scope -p MemoryMax=2500M Rscript -e 'd <- surveyframe::sframe_demo("likert_scale", preview=FALSE); r <- surveyframe::run_analysis_plan(d$responses, d$instrument, plots=FALSE, seed=20260828L, strict=FALSE, exclusions=TRUE); stopifnot(r$RQ5$summary$n_respondents == 55L, r$RQ5$summary$n_excluded == 6L, r$RQ5$summary$n_respondents - r$RQ5$summary$n_excluded == 49L, r$RQ1$table$N == 49L, r$RQ1$table$`Valid N` == 41L, r$RQ1$table$Missing == 8L)'` | PASS. Quality exclusions reduced 55 rows to 49. Missing scale-item answers reduced the descriptive result's valid n to 41, with 8 missing scale scores. |
+
+Repair validation summary: the affected report, Studio, method-name and sample-count checks all passed under the 2500 MB cap. Claude Desktop rows 1, 6 and 7 still need fresh hands-on retests because local validation does not replace the Desktop result table.
+
+## Script conventions from openai/mcpfs
+
+Run on 2026-12-08 after adding `--help`, the exit-code rule (0 done, 1 needs the researcher's decision, 2 could not run) and `skills/MANIFEST.tsv`. Each command ran serially under `systemd-run --user --scope -p MemoryMax=2500M`.
+
+| Command | Exit | Result |
+|---|---|---|
+| `Rscript <script> --help`, for each of the 7 scripts | 0 | PASS. Each printed its header: purpose, usage, files written and exit codes. |
+| `Rscript scripts/doctor.R --check` | 0 | PASS. Ready. |
+| `Rscript scripts/build_function_map.R` | 0 | PASS. 137 of 139 current functions, 17 groups, 81 superseded names. |
+| `Rscript scripts/build_manifest.R`, then `--check` | 0, 0 | PASS. 23 skill files written and matched. |
+| `map_columns.R` on each of the 6 synthetic exports | 1 | PASS. Every crosswalk written with all rows `REVIEW`. 1 is the designed result. |
+| `map_columns.R --platform nope` | 2 | PASS. Unknown platform refused. |
+| `run_plan.R --demo likert_scale` | 0 | PASS. 5 results saved, no warnings. |
+| `run_plan.R` with no arguments | 2 | PASS. Refused with "Required: --output DIRECTORY". |
+| `render.R --format html` | 0 | PASS. Quarto rendered the report. |
+| `check_numbers.R` on the rendered source | 0 | PASS. 15 numbers and 5 saved sentences, 0 failures. |
+| `check_numbers.R` on a copy with the RQ1 construct name changed | 1 | PASS as a negative control. 4 failures. |
+| `build_manifest.R --check` after appending a space to one reference file | 1 | PASS as a negative control. 1 of 23 files differs. `doctor.R --check` reported it as a note and still exited 0. |
+| `build_manifest.R --check` after restoring the file | 0 | PASS. |
+
+PASS: 27 runs. ISSUE: 0. FAIL: 0.
+
+## Codex CLI retest of design row 8
+
+Run on 2026-12-08 in fresh Codex CLI 0.174.0 sessions with surveyframe 0.4.3 and separate temporary study folders. This supplements the Claude Desktop result.
+
+| Check | Observation |
+|---|---|
+| Intake and partial reply | Codex offered SurveyStudio, asked five defaulted questions and ended with the required prompt. It kept the intake pending when the tester changed only eligibility and created no study files. |
+| SurveyStudio route | The baseline session could not connect its browser to Studio. It used R after the tester had approved Studio, then disclosed the switch after saving. The revised intake offers Studio and asks the tester to approve the executable route up front. |
+| Scoring scale | The baseline R file passed 32 structural checks but contained zero declared scales. The skill and checklist now require a named scoring scale in the saved instrument and a check of its definition. |
+| Numbered revision | In the baseline R session, replying only `1` made overall satisfaction required. A read-back comparison found no other design changes. Surveyframe revalidated the file. The reply added a summary and evidence after the path, so the skill now requires exactly two final lines. |
+| Revised intake and first draft | Codex offered user-operated SurveyStudio and stated why R was recommended before asking for approval. On `ok`, it saved six items, a three-item mean scale and six analysis-plan entries. All 32 structural checks passed. Four artificial response rows scored 4, missing, 1 and 3 as expected, including a row where the unscored `99` response left fewer than two valid answers. |
+| Revised `ok` turn | The saved final instrument matched the first draft on items, choices, scales, branching and analysis plan. The resumed session used the earlier closeout wording, with a summary and the label and path on one line. |
+| Final reply replay | A fresh Codex context read the current skill and replayed the final `ok` against a copy of the saved draft. The reply contained only `Final draft saved` and the existing file path on separate lines. The saved final passed all 32 checks with zero problems and matched the draft byte for byte. |
+
+The numbered revision, unchanged `ok` path and final response format were verified in Codex. The SurveyStudio browser path was blocked in the CLI session. The Claude Desktop row 8 retest remains open.
+
+## Free browser starter build
+
+Both synthetic examples in `BROWSER_START.md` passed in a fresh, read-only Codex CLI simulation. The export had 2 rows, 4 columns, no missing cells and no exact duplicate rows. The incomplete scale example stayed `Source incomplete` and no substitute items were generated. Surveyframe 0.4.3 generated 29 OSF answers locally, without submitting a registration. The Likert demo produced 5 results, and the direct Markdown and Quarto HTML report sources each passed 20 checks. Quarto HTML succeeded with writable XDG cache and configuration directories. Signed-in tests on the free browser versions of ChatGPT and Qwen remain open.
 
 ## OpenAlex candidate search
 
@@ -30,3 +127,24 @@ RQ3's failure reason and the report checker exited 1. No participant file
 or external service was used. The notebook was generated, and the report
 rebuild check used Markdown. Real Google deployment, signed-in LLM web
 tests and full specialist method coverage remain open.
+
+## Verification and completion, 2026-12-10
+
+Run on 2026-12-10 at commit `29bea92` with R 4.6.0, surveyframe 0.4.3 and Quarto 1.8.24. Every command ran serially under `systemd-run --user --scope -p MemoryMax=2500M`.
+
+| Command | Exit | Result |
+|---|---|---|
+| `Rscript scripts/doctor.R --check` | 0 | PASS |
+| `Rscript tests/smoke.R --html` | 0 | PASS. 39 runs, 39 PASS: every script with `--help`, the manifest and name checks, `map_columns.R` on the 6 synthetic exports, the analysis and report chain on 3 demos, Quarto HTML and 7 negative controls. |
+| `Rscript tests/cases/run_cases.R` | 0 | PASS. 5 cases, 27 fields, 27 PASS. |
+| `Rscript --vanilla tests/free_workflow.R` | 0 | PASS |
+| `Rscript tests/check_names.R` | 0 | PASS. Every non-current name is listed on purpose in `tests/names-allowlist.tsv`. |
+
+Other checks in the same work:
+
+- A clean snapshot passed `claude plugin validate` and installed all 4 skills in an isolated configuration. `npx skills add` copied the 4 skill folders to `.agents/skills/` without `scripts/doctor.R`.
+- `doctor.R --check` noted a changed skill file and still exited 0.
+- A live SurveyStudio 0.4.3 walk of the design route passed steps 1 to 5, 8 and 9. Steps 4, 6 and 7 led to fixes in the design skill.
+- The public-source step of `.github/workflows/check.yml` passed a clean release snapshot and failed both negative controls. The workflow has not yet run on GitHub.
+
+These checks show that the scripts and skills behave as documented on this machine. Real platform exports, Claude Desktop rows 7 and 8, browser chat and Cowork remain open.

@@ -1,0 +1,71 @@
+# Checks the skill pack on 3 operating systems: doctor, smoke test and, on
+# Ubuntu, the synthetic free workflow and a public-source check.
+# Written and checked locally. It runs once the owner pushes.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  public-source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: No private files, private paths or secrets
+        shell: bash
+        run: |
+          status=0
+          for f in CLAUDE.md PLAN.md HANDOVER.md CODEX_BUILD.md TEST_IN_CLAUDE_DESKTOP.md BUILD_TASKS.md FREE_TIER_FUNCTION_COVERAGE.md RESEARCH_WORKFLOW.md; do
+            if [ -e "$f" ]; then echo "Private file present: $f"; status=1; fi
+          done
+          for f in HANDOVER_*.md CODEX_*.md VERIFY_REPORT*.md TEST_RESULTS_*.md RELEASE_EXCLUDE.txt; do
+            if [ -e "$f" ]; then echo "Private file present: $f"; status=1; fi
+          done
+          if git grep -n -I -E '/home/[a-z]|/Users/[a-z]|C:\\Users\\|ghp_[A-Za-z0-9]{20}|sk-[A-Za-z0-9]{20}|BEGIN [A-Z ]*PRIVATE KEY' -- . ':!.github/workflows/check.yml'; then
+            echo "Private path or secret pattern found."; status=1
+          fi
+          exit $status
+
+  check:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - name: Install surveyframe and optional packages
+        shell: Rscript {0}
+        run: |
+          install.packages(c("surveyframe", "lavaan", "psych", "haven", "httr2"))
+          stopifnot(utils::packageVersion("surveyframe") >= "0.4.3")
+      - name: Doctor
+        run: Rscript scripts/doctor.R --check
+      - name: Smoke test
+        run: Rscript tests/smoke.R --html --output smoke-output
+      - name: Synthetic free workflow
+        if: runner.os == 'Linux'
+        run: Rscript --vanilla tests/free_workflow.R
+      - name: Validation cases
+        if: runner.os == 'Linux'
+        run: Rscript tests/cases/run_cases.R --output cases-output
+      - name: Keep the smoke results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ matrix.os }}
+          path: |
+            smoke-output/
+            cases-output/
+          if-no-files-found: ignore

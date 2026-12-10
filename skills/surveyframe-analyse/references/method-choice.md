@@ -5,16 +5,16 @@ The declared analysis plan governs the analysis. Use these checks to determine w
 | Check | Record before running |
 |---|---|
 | Research question | Exact plan entry and whether it is confirmatory or explicitly exploratory |
-| Unit | Respondent, household, organisation, occasion, or other observational unit |
-| Dependence | Repeated observations, clusters, pairs, weights, or other design features |
-| Outcome | Item or scale ID, stored values, measurement level, and valid range |
-| Predictor or group | IDs, reference level, coding, and empty or sparse levels |
-| Missingness | Missing codes, amount, pattern, and declared handling |
-| Quality | Declared checks, exclusions, and counts before and after exclusions |
+| Unit | Respondent, household, organisation, occasion or other observational unit |
+| Dependence | Repeated observations, clusters, pairs, weights or other design features |
+| Outcome | Item or scale ID, stored values, measurement level and valid range |
+| Predictor or group | IDs, reference level, coding and empty or sparse levels |
+| Missingness | Missing codes, amount, pattern and declared handling |
+| Quality | Declared checks, exclusions and counts before and after exclusions |
 | Sample size | Available cases for this analysis, not only the file's total rows |
 | Assumptions | The checks relevant to the declared method and what happens if they fail |
-| Multiplicity | Planned families, comparisons, and adjustment method |
-| Seed | Fixed seed for resampling, imputation, or other stochastic work |
+| Multiplicity | Planned families, comparisons and adjustment method |
+| Seed | Fixed seed for resampling, imputation or other stochastic work |
 
 ## Stop conditions
 

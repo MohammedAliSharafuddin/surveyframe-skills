@@ -8,6 +8,7 @@
 #
 # --platform: qualtrics, limesurvey, redcap, google-forms, surveymonkey or kobo.
 # Writes: the --output CSV, one row per source column, every decision REVIEW.
+# Columns that share a LimeSurvey or Qualtrics question stem get a note.
 #
 # Exit status: 1 crosswalk written and awaiting the researcher's decisions
 # (the normal result: no mapping is ever approved by this script);
@@ -81,6 +82,21 @@ is_metadata <- grepl(metadata_patterns[[platform]], source_name, ignore.case = T
 proposed <- normalise(source_name)
 proposed[is_metadata] <- ""
 
+# Sub-columns that share a question stem, such as LimeSurvey Q02_SQ001 and
+# Q02_SQ002 or Qualtrics Q4_1 and Q4_2, may be 1 multi-select or array
+# question. They are noted for the researcher and never grouped here.
+stem_patterns <- c(limesurvey = "^(.+?)(_SQ[0-9]+|\\[SQ[0-9]+\\])$", qualtrics = "^(.+)_([0-9]+)$")
+group_note <- rep("", length(source_name))
+if (platform %in% names(stem_patterns)) {
+  has_stem <- grepl(stem_patterns[[platform]], source_name) & !is_metadata
+  stem <- ifelse(has_stem, sub(stem_patterns[[platform]], "\\1", source_name), NA_character_)
+  sizes <- table(stem[has_stem])
+  grouped <- has_stem & stem %in% names(sizes)[sizes >= 2]
+  group_note[grouped] <- sprintf(
+    "1 of %d columns sharing stem %s: possibly 1 multi-select or array question. Confirm the layout before mapping.",
+    as.integer(sizes[stem[grouped]]), stem[grouped])
+}
+
 crosswalk <- data.frame(
   source_column = source_name,
   proposed_item_id = proposed,
@@ -93,7 +109,7 @@ crosswalk <- data.frame(
   decision = "REVIEW",
   confirmed_item_id = "",
   value_map = "",
-  notes = "",
+  notes = group_note,
   stringsAsFactors = FALSE
 )
 

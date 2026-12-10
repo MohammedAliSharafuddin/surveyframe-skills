@@ -1,6 +1,30 @@
-# Run from the repository root. The fixture uses no online services or accounts.
+# free_workflow.R: runs the synthetic free study workflow end to end, from a
+# frozen instrument through mapping, analysis and report to a failed-result
+# regression. It uses bundled demo data and generated fixtures, and no online
+# service or account.
+#
+# Usage (from the repo root):
+#   Rscript --vanilla tests/free_workflow.R          run, then delete the output
+#   Rscript --vanilla tests/free_workflow.R --keep   run and keep the output
+#   Rscript --vanilla tests/free_workflow.R --help
+#
+# Writes: a temporary folder, deleted after a pass unless --keep is given.
+#
+# Exit status: 0 every step passed; 2 a step failed or could not run.
+
+# Standard preamble: --help prints the header above and exits 0; any error exits 2.
+args <- commandArgs(trailingOnly = TRUE)
+self_path <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
+if (any(args %in% c("--help", "-h"))) {
+  header <- readLines(self_path, warn = FALSE)
+  header <- header[seq_len(which(!startsWith(header, "#"))[1] - 1L)]
+  cat(sub("^# ?", "", header), sep = "\n")
+  quit(status = 0, save = "no")
+}
+options(error = function() quit(status = 2, save = "no"))
+
 stopifnot(requireNamespace("surveyframe", quietly = TRUE))
-out <- tempfile("surveyframe-free-", tmpdir = dirname(tempdir()))
+out <- tempfile("surveyframe-free-", tmpdir = if ("--keep" %in% args) dirname(tempdir()) else tempdir())
 dir.create(out)
 cat("Synthetic evidence:", out, "\n")
 
@@ -154,3 +178,8 @@ stopifnot(identical(failed_rows$result_id[failed_rows$status == "failed"], "RQ3"
                 failed_checks$status == "FAIL"))
 check_manifest()
 cat("PASS: synthetic read-back, frozen inputs, OSF export, resume, report rebuild and failed-block regression.\n")
+if ("--keep" %in% args) {
+  cat("Output kept:", out, "\n")
+} else {
+  unlink(out, recursive = TRUE)
+}

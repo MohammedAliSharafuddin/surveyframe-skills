@@ -11,4 +11,4 @@ All files under `examples/` were written for this repository on 2026-12-07. They
 | `surveymonkey_synthetic.csv` | SurveyMonkey-like CSV | Author-written synthetic format mimic | MIT, with this repository |
 | `kobo_synthetic.csv` | Kobo-like CSV | Author-written synthetic format mimic | MIT, with this repository |
 
-These examples are not copied from, endorsed by, or guaranteed to match the current export of any named platform. They exist to test column inspection and crosswalk creation. The researcher must inspect a real export locally before converting participant data.
+These examples are not copied from, endorsed by or guaranteed to match the current export of any named platform. They exist to test column inspection and crosswalk creation. The researcher must inspect a real export locally before converting participant data.

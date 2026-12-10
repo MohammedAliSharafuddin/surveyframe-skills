@@ -1,0 +1,15 @@
+file	name	reason
+skills/surveyframe-analyse/references/function-map.md	*	The Superseded section lists old names so that they are not taught.
+FREE_TIER_FUNCTION_COVERAGE.md	*	The coverage table lists every export, superseded names included.
+skills/surveyframe-design/references/analysis-methods.md	*	Dispatcher method identifiers that share a name with superseded functions.
+skills/surveyframe-analyse/SKILL.md	reliability_report	A common mistake that warns against the superseded name.
+skills/surveyframe-analyse/SKILL.md	sframe_export_labelled	A common mistake that warns against the superseded name.
+VALIDATION.md	sframe_dispatch_methods	Test code reads the internal method registry.
+tests/check_names.R	sframe_dispatch_methods	Test code reads the internal method registry.
+CLAUDE.md	*	Private planning file.
+PLAN.md	*	Private planning file.
+HANDOVER.md	*	Private planning file.
+CODEX_BUILD.md	*	Private planning file.
+HANDOVER_CLAUDE_2026-12-10.md	*	Private planning file.
+VERIFY_REPORT_2026-12-10.md	*	Private planning file.
+CODEX_TEST_2026-12-10.md	sframe_export_labelled	A pass rule in the private test brief that warns against the superseded name.

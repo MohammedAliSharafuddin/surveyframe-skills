@@ -25,6 +25,6 @@ These are the 59 method identifiers accepted by the surveyframe 0.4.3 analysis d
 | `ngram_freq` | `term_context` | `co_occurrence_network` |
 | `tidy_sentiment` | `quanteda_dfm` |  |
 
-Do not select a method from its name alone. Use the objective, variable roles, units, measurement levels, dependence, and assumptions. SurveyStudio's Plan screen includes `Help me choose a method` and validates the required roles.
+Do not select a method from its name alone. Use the objective, variable roles, units, measurement levels, dependence and assumptions. SurveyStudio's Plan screen includes `Help me choose a method` and validates the required roles.
 
 After a surveyframe update, regenerate this reference from the installed package registry before teaching the identifiers. Do not add a plausible name that the registry does not return.

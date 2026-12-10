@@ -1,0 +1,5 @@
+item_id	wording	source_status	construct	construct_source	changes	permission	researcher_approval
+tenure	How long have you worked in this team?	demo wording, origin not stated	tenure		none	bundled surveyframe demo, MIT	case fixture, not a study
+trust_1	My team leader keeps the promises they make.	demo wording, origin not stated	trust	mayer_1995	none	bundled surveyframe demo, MIT	case fixture, not a study
+trust_2	My team leader looks out for what matters to me.	demo wording, origin not stated	trust	mayer_1995	none	bundled surveyframe demo, MIT	case fixture, not a study
+trust_3	My team leader has the skills the job needs.	demo wording, origin not stated	trust	mayer_1995	none	bundled surveyframe demo, MIT	case fixture, not a study
