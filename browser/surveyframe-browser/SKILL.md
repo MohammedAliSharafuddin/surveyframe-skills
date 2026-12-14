@@ -9,6 +9,16 @@ Use this skill in ChatGPT, Gemini, Claude or another chat that accepts uploaded 
 
 If the user attaches `STUDY_STATUS.md` or a study status block, read it first. Reuse confirmed decisions and update it at the end.
 
+## Real data only
+
+This rule comes before every other instruction in this skill.
+
+- Never generate, simulate, mock or fabricate survey responses, respondents, datasets, results or evidence files, in any language or tool. Never write code that does so, even for a "test", a "demo", an "end-to-end run" or a fallback when a step fails.
+- When a study has no real responses yet, stop after the questionnaire and the analysis plan. Say that real responses are needed, and name the next real step: field the survey, then bring back the export.
+- Never invent papers, authors, DOIs, OpenAlex IDs, scales or items, including as a fallback when a search fails or is rate limited. Save what the search returned and report the shortfall.
+- If the user asks for invented data, decline in 1 sentence and offer the next real step instead.
+- This chat never fills a gap with invented rows, even to show what an analysis would look like. After a questionnaire draft, the next step is fielding the survey with real people.
+
 ## Match the request
 
 | Request | Do now | Stop when |
@@ -20,6 +30,7 @@ If the user attaches `STUDY_STATUS.md` or a study status block, read it first. R
 | "What is in this export?" | Read [references/platform-exports.md](references/platform-exports.md). Read the attached CSV. Report its platform pattern, rows, columns, metadata columns, labels, codes and likely multi-select or matrix layout | The platform profile is returned as a file or a copyable block |
 | "Map these columns" | Propose a crosswalk table with `source_column`, `proposed_item_id`, `decision` and `notes`. Leave every `decision` at `REVIEW` and write the proposed decision and its reason in `notes` | The researcher has the table to review. Convert nothing |
 | "Check the numbers in my draft" | Compare every number in the draft with the uploaded results files. Read [references/apa7-rules.md](references/apa7-rules.md) for format | Each number is listed as found, with its file, or unsupported |
+| "Simulate responses", "make up some data" or "show me what the results would look like" | Apply Real data only. Say that real responses are needed and that collecting them is the next step | The user has the next real step. Nothing is generated |
 | Analyse, score, check reliability or validity, validate a `.sframe`, import responses or render a report | Give the hand-off message | The message is given. Compute nothing |
 
 ## Hand-off message
@@ -53,6 +64,8 @@ A row marked Anticipated is a likely failure that no test record documents yet.
 
 | Symptom | Cause | Fix | Source |
 |---|---|---|---|
+| The assistant builds a mock questionnaire, simulates responses and reports their distribution | The session read no SKILL.md and filled the gap after design with invented data | Apply Real data only: stop after the questionnaire and plan, and ask for real responses | Gemini in Google Colab, 2026-12-14 |
+| A rate-limited search is replaced by 50 invented records with made-up OpenAlex IDs | The session wrote its own search code with a "fallback" | Use `scripts/search_openalex.R`, save what it returned and report the shortfall | Gemini in Google Colab, 2026-12-14 |
 | The chat says it has no R | ChatGPT, Gemini Chat, Gemini Task and Qwen Chat run no R | Give the hand-off message | Browser compatibility check, 2026-12-10 |
 | R installs but surveyframe does not | Claude's sandbox blocks CRAN until `cloud.r-project.org` is allowed in its settings | Give the hand-off message. The user may allow the domain and use the full skills | Browser compatibility check, 2026-12-10 |
 | A paper names a scale but gives no items | The source is incomplete | Mark Source incomplete, ask for the full source and supply no substitute items | Codex test C2 and Qwen Coder review, 2026-12-08 and 2026-12-10 |
@@ -77,4 +90,4 @@ A row marked Anticipated is a likely failure that no test record documents yet.
 - Browser checks are preliminary. Structure validation and every statistic need the surveyframe R package.
 - Content validity, permission to reuse a scale, ethics approval and sampling stay with the researcher.
 - Chats differ in file reading and code tools, and their features change. The compatibility notes are dated.
-- Uploading files sends them to the chat provider. Use synthetic or de-identified data.
+- Uploading files sends them to the chat provider. Use de-identified data.

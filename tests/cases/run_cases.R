@@ -1,5 +1,8 @@
-# run_cases.R: runs the 5 contrasting validation cases and scores every
+# tests/cases/run_cases.R: runs the 5 contrasting validation cases and scores every
 # output field PASS, ISSUE or FAIL.
+#
+# Test script for this repository. Its made-up records are test fixtures only.
+# They are never a model for a study, and an assistant never imitates them.
 #
 # Usage (from the repo root):
 #   Rscript tests/cases/run_cases.R [--output DIR]
@@ -122,7 +125,7 @@ score("2 mixed", "incomplete results stop the report", all(done) || s2 == 1L,
 
 # Case 3: Qualtrics export -------------------------------------------------
 c3 <- file.path(out, "3-qualtrics"); dir.create(c3)
-raw <- "skills/surveyframe-bridge/examples/qualtrics_synthetic.csv"
+raw <- "tests/fixtures/bridge/qualtrics_synthetic.csv"
 raw_md5 <- unname(tools::md5sum(raw))
 cw <- file.path(c3, "crosswalk.csv")
 s <- run(map_columns, "--input", raw, "--platform", "qualtrics", "--output", cw)
@@ -168,7 +171,7 @@ score("3 qualtrics", "raw export unchanged", identical(raw_md5, unname(tools::md
 
 # Case 4: LimeSurvey export ------------------------------------------------
 c4 <- file.path(out, "4-limesurvey"); dir.create(c4)
-raw <- "skills/surveyframe-bridge/examples/limesurvey_synthetic.csv"
+raw <- "tests/fixtures/bridge/limesurvey_synthetic.csv"
 cw <- file.path(c4, "crosswalk.csv")
 s <- run(map_columns, "--input", raw, "--platform", "limesurvey", "--output", cw)
 m <- utils::read.csv(cw, colClasses = "character")

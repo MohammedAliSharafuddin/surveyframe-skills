@@ -1,4 +1,4 @@
-# stage_literature.R: preserve reviewed, locally supplied Creative Commons PDFs.
+# scripts/stage_literature.R: preserve reviewed, locally supplied Creative Commons PDFs.
 #
 # Usage:
 #   Rscript scripts/stage_literature.R SCREENING.tsv NEW_OUTPUT_DIR

@@ -1,7 +1,10 @@
-# free_workflow.R: runs the synthetic free study workflow end to end, from a
+# tests/free_workflow.R: runs the synthetic free study workflow end to end, from a
 # frozen instrument through mapping, analysis and report to a failed-result
 # regression. It uses bundled demo data and generated fixtures, and no online
 # service or account.
+#
+# Test script for this repository. Its made-up records are test fixtures only.
+# They are never a model for a study, and an assistant never imitates them.
 #
 # Usage (from the repo root):
 #   Rscript --vanilla tests/free_workflow.R          run, then delete the output

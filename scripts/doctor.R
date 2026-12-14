@@ -1,4 +1,4 @@
-# doctor.R: checks that this computer can run the surveyframe skills, and
+# scripts/doctor.R: checks that this computer can run the surveyframe skills, and
 # offers to install what is missing. Nothing is installed without a yes.
 #
 # Usage:
@@ -99,10 +99,24 @@ for (p in names(optional_pkgs)) {
 
 # 5. Skill files against the release manifest, when there is one
 manifest <- file.path(dirname(dirname(normalizePath(self_path))), "skills", "MANIFEST.tsv")
-if (file.exists(manifest) && exists("sha256sum", envir = asNamespace("tools"))) {
+sha256_files <- function(paths) {
+  if (exists("sha256sum", envir = asNamespace("tools"))) {
+    return(unname(tools::sha256sum(paths)))
+  }
+  if (!requireNamespace("openssl", quietly = TRUE)) {
+    stop("Hashing needs R 4.5.0 or later, or the openssl package.", call. = FALSE)
+  }
+  vapply(paths, function(p) {
+    con <- file(p, "rb"); on.exit(close(con))
+    as.character(openssl::sha256(con))
+  }, character(1), USE.NAMES = FALSE)
+}
+if (file.exists(manifest) && (exists("sha256sum", envir = asNamespace("tools")) ||
+                              requireNamespace("openssl", quietly = TRUE))) {
   m <- utils::read.delim(manifest, colClasses = "character")
   files <- file.path(dirname(manifest), m$path)
-  now <- ifelse(file.exists(files), unname(tools::sha256sum(files)), "")
+  now <- rep("", length(files))
+  now[file.exists(files)] <- sha256_files(files[file.exists(files)])
   changed <- m$path[now != m$sha256]
   if (length(changed) == 0L) {
     ok(sprintf("skill files match the release manifest (%d files)", nrow(m)))

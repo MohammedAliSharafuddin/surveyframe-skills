@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Skills for survey researchers who use the surveyframe R package.",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "surveyframe-skills",
       "source": "./",
       "description": "Design, bring in, analyse and report questionnaire studies with surveyframe 0.4.3 or later.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "license": "MIT",
       "category": "research"
     }

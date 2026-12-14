@@ -2,7 +2,7 @@
 
 Upload this file to ChatGPT, Claude or Qwen. You can also paste the prompt below. For Qwen's web Code workspace you can also import the repository and ask it to read this file. This starter uses ordinary chat and uploaded files. It does not require a skill installer.
 
-Upload only material you are authorised to share. Use the synthetic example or a de-identified export for a first test. Keep the raw export unchanged. Save the returned status using [the study template](STUDY_STATUS.md) and attach it when you resume.
+Upload only material you are authorised to share. Use only a real, de-identified export, and never ask the chat to invent one. Keep the raw export unchanged. Save the returned status using [the study template](STUDY_STATUS.md) and attach it when you resume.
 
 ## Paste this prompt
 
@@ -51,6 +51,8 @@ access. The researcher decides whether to submit.
 
 Browser checks are preliminary. Claim Surveyframe validation or formal R
 results only when you actually ran the package and can show saved evidence.
+Never generate, simulate or fabricate responses, datasets or literature
+records. If a step needs real responses that do not exist yet, say so and stop.
 Do not publish a survey, upload participant data to another service or
 register on my behalf. Stop after the current task.
 
@@ -59,13 +61,7 @@ My chosen task: [replace this line]
 
 ## Try it without your data
 
-Choose **Check my survey export** and attach the
-[synthetic Google Forms example](skills/surveyframe-bridge/examples/google_forms_synthetic.csv).
-Expect **2 rows, 4 columns, no missing cells and no exact duplicate rows**.
-The quoted comma in the second service response stays in one column. A
-proposed mapping remains provisional because the example supplies no instrument.
-
-For **Review my questionnaire**, paste this synthetic example:
+For **Review my questionnaire**, paste this fictional example questionnaire:
 
 > Purpose: measure library booking satisfaction. Item Q1 is “How satisfied are
 > you with the booking process?” with options 1 to 5. I want to score it as an

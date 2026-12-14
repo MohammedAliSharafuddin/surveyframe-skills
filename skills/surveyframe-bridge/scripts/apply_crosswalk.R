@@ -1,4 +1,4 @@
-# apply_crosswalk.R: apply an approved header mapping to a CSV copy.
+# skills/surveyframe-bridge/scripts/apply_crosswalk.R: apply an approved header mapping to a CSV copy.
 #
 # Usage:
 #   Rscript apply_crosswalk.R RAW.csv APPROVED.csv STUDY.sframe NEW_OUTPUT_DIR

@@ -9,6 +9,16 @@ Use this skill to turn a study objective and supported item wording into a valid
 
 If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and add evidence paths and unresolved issues after the task.
 
+## Real data only
+
+This rule comes before every other instruction in this skill.
+
+- Never generate, simulate, mock or fabricate survey responses, respondents, datasets, results or evidence files, in any language or tool. Never write code that does so, even for a "test", a "demo", an "end-to-end run" or a fallback when a step fails.
+- When a study has no real responses yet, stop after the questionnaire and the analysis plan. Say that real responses are needed, and name the next real step: field the survey, then bring back the export.
+- Never invent papers, authors, DOIs, OpenAlex IDs, scales or items, including as a fallback when a search fails or is rate limited. Save what the search returned and report the shortfall.
+- If the user asks for invented data, decline in 1 sentence and offer the next real step instead.
+- Build the instrument only with surveyframe functions or SurveyStudio. Never hand-write HTML, JSON or a plain list that stands in for a `.sframe` file, and never "check" a draft by inventing answers to it. A real pilot with real people is the only response test.
+
 ## Match the request
 
 | Request | Do now | Stop when |
@@ -17,6 +27,7 @@ If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed d
 | "Turn these articles or scales into items" or "adopt the X scale from Y" | Ask for the source paper or the scale manual when none is supplied. Write no items from memory, even for a well-known scale, and mark the scale `Source incomplete` until the source arrives. To find candidate studies or scales, run the pack's `scripts/search_openalex.R` when R and internet access are available and list only the saved candidates. Name a study from memory only as unverified. Register the supplied sources, use the two-round flow and preserve or clearly mark every item | Round 2 is validated and every item is cited or marked author-written or AI-assisted |
 | "Check my questionnaire" | Review wording, construct coverage, measurement evidence and item provenance. Start the two-round drafting flow only if the user asks for revisions | Findings and any missing evidence are recorded |
 | "Build the surveyframe file" | Offer SurveyStudio if coding preference is unknown, then use the two-round flow to build items, scales, plan and evidence | A valid `.sframe` file and validation evidence are saved |
+| "Test the questionnaire with some data" or "run it end to end" | Apply Real data only. Offer a real pilot with a few real respondents instead | The user has the pilot route. Nothing is generated |
 | "I don't code" | Use SurveyStudio as the build route and the two-round flow, following the 0.4.3 screen walk below. Recommend no R file | The downloaded `.sframe` file is moved into the study folder, validated and reported |
 
 ## Two-round design flow
@@ -95,6 +106,7 @@ A row marked Anticipated is a likely failure that no surveyframe record document
 
 | Symptom | Cause | Fix | Source |
 |---|---|---|---|
+| The assistant builds a mock questionnaire, simulates responses and reports their distribution | The session read no SKILL.md and filled the gap after design with invented data | Apply Real data only: stop after the questionnaire and plan, and ask for real responses | Gemini in Google Colab, 2026-12-14 |
 | A scale cannot be scored correctly | A reverse-keyed item was not declared | Confirm the source and key direction, then declare the item as reversed in the scale | Anticipated |
 | Validation reports unknown item IDs | A scale, branch or plan refers to an item ID that is absent or misspelt | Use 1 stable ID per item and update the reference after user approval | `validate_sframe()` reference checks, see `?validate_sframe` |
 | A Likert item arrives as free text | The item type or coded choice set does not match the intended response format | Define an ordered choice set with explicit stored values and labels | Anticipated |
@@ -130,7 +142,7 @@ A row marked Anticipated is a likely failure that no surveyframe record document
 ## Limits
 
 - SurveyStudio and surveyframe validate structure. Content validity and permission to reuse a scale need separate evidence.
-- Simulated examples hold no participant data and validate no real instrument.
+- A preview or invented answers validate no instrument. Only a real pilot and real responses test it.
 - Translation, cultural adaptation, accessibility and mode effects need qualified review with the target population.
 - The researcher remains responsible for ethics approval, consent wording, sampling and data protection.
 

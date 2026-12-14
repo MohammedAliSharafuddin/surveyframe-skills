@@ -1,4 +1,4 @@
-# search_openalex.R: search one OpenAlex results page and save candidates.
+# scripts/search_openalex.R: search one OpenAlex results page and save candidates.
 #
 # Usage:
 #   Rscript scripts/search_openalex.R "search terms" NEW_OUTPUT_DIR [limit]
@@ -7,6 +7,9 @@
 # Requires httr2. Limit defaults to 50 (range 1-100).
 # Optional: set OPENALEX_API_KEY in the local process environment.
 # Writes candidates.tsv and search.tsv. PDF and licence fields are unverified.
+# A rate limit (HTTP 429) or a busy server (HTTP 503) is retried up to 4 times,
+# waiting as OpenAlex asks. If the search still fails, nothing is written.
+# Never replace a failed search with invented records.
 # Exit status: 0 candidates saved, 1 no candidates, 2 could not run.
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -42,7 +45,12 @@ request <- httr2::req_url_query(
 )
 key <- Sys.getenv("OPENALEX_API_KEY")
 if (nzchar(key)) request <- httr2::req_auth_bearer_token(request, key)
-response <- httr2::req_perform(httr2::req_timeout(request, 30))
+request <- httr2::req_retry(httr2::req_timeout(request, 30), max_tries = 4L)
+response <- tryCatch(httr2::req_perform(request), error = function(e) {
+  stop("OpenAlex search failed after retries: ", conditionMessage(e),
+       "\nNo candidates were written. Try again later, or ask the researcher for sources.",
+       call. = FALSE)
+})
 result <- httr2::resp_body_json(response, check_type = TRUE)
 if (!is.list(result$meta) || !is.list(result$results)) {
   stop("Unexpected OpenAlex response.", call. = FALSE)

@@ -9,6 +9,16 @@ Use this skill at the very beginning of a study, or when someone is unsure where
 
 If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and ask again only for what is pending.
 
+## Real data only
+
+This rule comes before every other instruction in this skill.
+
+- Never generate, simulate, mock or fabricate survey responses, respondents, datasets, results or evidence files, in any language or tool. Never write code that does so, even for a "test", a "demo", an "end-to-end run" or a fallback when a step fails.
+- When a study has no real responses yet, stop after the questionnaire and the analysis plan. Say that real responses are needed, and name the next real step: field the survey, then bring back the export.
+- Never invent papers, authors, DOIs, OpenAlex IDs, scales or items, including as a fallback when a search fails or is rate limited. Save what the search returned and report the shortfall.
+- If the user asks for invented data, decline in 1 sentence and offer the next real step instead.
+- Every worked example in this skill is a labelled illustration of a step, such as a sample problem statement. It is never data and never a stand-in for the student's study.
+
 ## Match the request
 
 | Request | Do now | Stop when |
@@ -20,6 +30,7 @@ If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed d
 | "What should I do next?" or a status file is attached | Read the status, show the stage map with the current stage marked and name 1 next action | The next action and the skill that does it are named |
 | The student already has a questionnaire, an export, data or results | Show the stage map and route to the skill for that stage | The route is named. Do the later skill's work only on a separate request |
 | "Write 6 items to measure X" with no study record | Ask the 3 stage questions. Then route to `surveyframe-design`, which checks for a published scale first | The route is named. Write no items here |
+| "Simulate some responses", "test the whole workflow" or "show me the results" before any data is collected | Apply Real data only. Show the stage map with data collection marked as the next real stage | The student knows that real responses come next. Nothing is generated |
 | "I don't code" | Continue here. Every step in this skill is conversation and saved text. SurveyStudio starts at the design stage | The current step is done |
 
 ## The 3 stage questions
@@ -38,7 +49,7 @@ Every reply that does a step has 4 parts in this order:
 
 1. What this step is, in 1 or 2 plain sentences.
 2. Why it matters for the study, in 1 sentence.
-3. The step itself: options with 1 marked as recommended, using a synthetic example where it helps. The student chooses.
+3. The step itself: options with 1 marked as recommended, using a labelled worked example where it helps. The student chooses.
 4. What to bring next time, and the updated study status.
 
 Explain any research term the first time it appears. Keep each reply to 1 step.
@@ -66,6 +77,8 @@ A row marked Anticipated is a likely failure that no test record documents yet.
 
 | Symptom | Cause | Fix | Source |
 |---|---|---|---|
+| The assistant builds a mock questionnaire, simulates responses and reports their distribution | The session read no SKILL.md and filled the gap after design with invented data | Apply Real data only: stop after the questionnaire and plan, and ask for real responses | Gemini in Google Colab, 2026-12-14 |
+| A rate-limited search is replaced by 50 invented records with made-up OpenAlex IDs | The session wrote its own search code with a "fallback" | Use `scripts/search_openalex.R`, save what it returned and report the shortfall | Gemini in Google Colab, 2026-12-14 |
 | The assistant writes items for a construct before any study record exists | No row matched an item-writing request, so a general answer filled the gap | Ask the 3 stage questions and route to `surveyframe-design` | Browser skill test in Claude, 2026-12-10 |
 | A browser chat ignores the skill and answers generally | The chat did not match the request to the skill | Name the skill in the request, for example `@surveyframe-start` in Gemini | Browser skill test in Gemini, 2026-12-10 |
 | A paper names a scale but gives no items | The source is incomplete | Mark it `Source incomplete` and ask for the full source | Codex test C2, 2026-12-08 |

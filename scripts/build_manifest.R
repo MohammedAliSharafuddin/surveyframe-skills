@@ -1,5 +1,7 @@
-# build_manifest.R: writes skills/MANIFEST.tsv, the path, size in bytes and
+# scripts/build_manifest.R: writes skills/MANIFEST.tsv, the path, size in bytes and
 # SHA-256 digest of every file under skills/, or checks the files against it.
+#
+# Maintainer script for this repository. A study never needs to run it.
 #
 # Usage (from the repo root):
 #   Rscript scripts/build_manifest.R           write skills/MANIFEST.tsv
@@ -11,7 +13,7 @@
 #
 # Exit status: 0 written, or every file matches; 1 --check found files that
 # were changed, added or removed; 2 could not run (not at the repo root,
-# no manifest to check, or R older than 4.5.0, which lacks tools::sha256sum).
+# no manifest to check, or R older than 4.5.0 without the openssl package).
 
 # Standard preamble: --help prints the header above and exits 0; any error exits 2.
 args <- commandArgs(trailingOnly = TRUE)
@@ -27,14 +29,24 @@ options(error = function() quit(status = 2, save = "no"))
 root <- "skills"
 manifest <- file.path(root, "MANIFEST.tsv")
 if (!dir.exists(root)) stop("Run this from the repo root.", call. = FALSE)
-if (!exists("sha256sum", envir = asNamespace("tools")))
-  stop("tools::sha256sum needs R 4.5.0 or later.", call. = FALSE)
+sha256_files <- function(paths) {
+  if (exists("sha256sum", envir = asNamespace("tools"))) {
+    return(unname(tools::sha256sum(paths)))
+  }
+  if (!requireNamespace("openssl", quietly = TRUE)) {
+    stop("Hashing needs R 4.5.0 or later, or the openssl package.", call. = FALSE)
+  }
+  vapply(paths, function(p) {
+    con <- file(p, "rb"); on.exit(close(con))
+    as.character(openssl::sha256(con))
+  }, character(1), USE.NAMES = FALSE)
+}
 
 paths <- sort(list.files(root, recursive = TRUE, all.files = TRUE))
 paths <- paths[!paths %in% c("MANIFEST.tsv") & basename(paths) != ".gitkeep"]
 full <- file.path(root, paths)
 current <- data.frame(path = paths, bytes = as.character(file.size(full)),
-                      sha256 = unname(tools::sha256sum(full)), stringsAsFactors = FALSE)
+                      sha256 = sha256_files(full), stringsAsFactors = FALSE)
 
 if ("--check" %in% args) {
   if (!file.exists(manifest)) stop("No skills/MANIFEST.tsv to check against.", call. = FALSE)

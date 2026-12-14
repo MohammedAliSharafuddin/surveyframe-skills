@@ -1,4 +1,4 @@
-# new_study.R: create a new study folder with a study status record.
+# skills/surveyframe-start/scripts/new_study.R: create a new study folder with a study status record.
 #
 # Usage:
 #   Rscript new_study.R NEW_STUDY_DIR ["Study title"]
@@ -51,4 +51,5 @@ for (sub_dir in c("start", "sources", "design", "evidence")) {
 }
 writeLines(status, file.path(study, "STUDY_STATUS.md"))
 cat("Created ", study, " with start/, sources/, design/, evidence/ and STUDY_STATUS.md\n", sep = "")
+cat("This study has no responses yet. Analysis waits for real responses, and none are simulated.\n")
 quit(status = 0, save = "no")

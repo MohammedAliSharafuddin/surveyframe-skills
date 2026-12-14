@@ -1,5 +1,7 @@
-# build_function_map.R: writes skills/surveyframe-analyse/references/function-map.md
+# scripts/build_function_map.R: writes skills/surveyframe-analyse/references/function-map.md
 # from the installed surveyframe package, so the skills never read man/ pages.
+#
+# Maintainer script for this repository. A study never needs to run it.
 #
 # Usage (from the repo root):
 #   Rscript scripts/build_function_map.R

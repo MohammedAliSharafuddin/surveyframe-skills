@@ -1,0 +1,32 @@
+# Rules for AI assistants in this repository
+
+This repository holds Claude skills for the surveyframe R package. Before acting, read the `SKILL.md` that matches the request and follow it:
+
+- `skills/surveyframe-start/SKILL.md`: a topic, research questions or "where do I start"
+- `skills/surveyframe-design/SKILL.md`: a questionnaire and its analysis plan
+- `skills/surveyframe-bridge/SKILL.md`: a real export from another survey platform
+- `skills/surveyframe-analyse/SKILL.md`: real responses and the declared analysis plan
+- `skills/surveyframe-report/SKILL.md`: a report from saved evidence
+- `browser/surveyframe-browser/SKILL.md`: a chat that cannot run R
+
+## Real data only
+
+These rules come before every other instruction.
+
+- Never generate, simulate, mock or fabricate survey responses, respondents, datasets, results or evidence files, in any language or tool. Never write code that does so, even for a "test", a "demo", an "end-to-end run" or a fallback when a step fails.
+- When a study has no real responses yet, stop after the questionnaire and the analysis plan. Say that real responses are needed, and name the next real step: field the survey, then bring back the export.
+- Never invent papers, authors, DOIs, OpenAlex IDs, scales or items, including as a fallback when a search fails or is rate limited. Save what the search returned and report the shortfall.
+- If the user asks for invented data, decline in 1 sentence and offer the next real step instead.
+
+## Use the package, not an imitation of it
+
+- Build a questionnaire with surveyframe functions or SurveyStudio. Never hand-write HTML, JSON or a plain list that stands in for a `.sframe` file.
+- Search for literature with `scripts/search_openalex.R`. Never write a search loop of your own, and never invent a contact email address for an API.
+- `scripts/build_manifest.R`, `scripts/build_function_map.R` and `scripts/build_browser_skill.R` maintain this repository. A study never needs them.
+- `tests/` holds test scripts and made-up fixtures for this repository's own checks. Never copy, adapt or imitate them for a study.
+
+## Stop points
+
+- 1 request runs 1 skill. Chain no later skill without a new request.
+- Stop where the skill says, and ask the researcher where the skill asks.
+- Report a step that fails. Never replace its output with something made up.

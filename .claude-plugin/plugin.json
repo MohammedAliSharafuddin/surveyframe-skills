@@ -1,6 +1,6 @@
 {
   "name": "surveyframe-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Design, bring in, analyse and report questionnaire studies with the surveyframe R package. Works after Qualtrics, LimeSurvey, REDCap, Google Forms, SurveyMonkey and Kobo.",
   "author": {
     "name": "Mohammed Ali Sharafuddin"

@@ -9,6 +9,16 @@ Use this skill after data collection on another platform. It proposes a reproduc
 
 If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and add evidence paths and unresolved issues after the task.
 
+## Real data only
+
+This rule comes before every other instruction in this skill.
+
+- Never generate, simulate, mock or fabricate survey responses, respondents, datasets, results or evidence files, in any language or tool. Never write code that does so, even for a "test", a "demo", an "end-to-end run" or a fallback when a step fails.
+- When a study has no real responses yet, stop after the questionnaire and the analysis plan. Say that real responses are needed, and name the next real step: field the survey, then bring back the export.
+- Never invent papers, authors, DOIs, OpenAlex IDs, scales or items, including as a fallback when a search fails or is rate limited. Save what the search returned and report the shortfall.
+- If the user asks for invented data, decline in 1 sentence and offer the next real step instead.
+- Work only on an export the researcher supplies from a real data collection. Never write an export, and never copy or extend the repository's test fixtures.
+
 ## Match the request
 
 | Request | Do now | Stop when |
@@ -60,13 +70,13 @@ A row marked Anticipated is a likely failure that no surveyframe record document
 - Accepting similar column names as proof of meaning.
 - Dropping metadata before identifying previews, duplicates or incomplete submissions.
 - Combining multi-select values with an undocumented delimiter.
-- Treating synthetic examples as participant data.
+- Using the repository's test fixtures, or any invented file, as a study's export.
 - Uploading participant data to a chat or repository.
 
 ## Limits
 
 - Export formats vary by platform version, language, question type and export settings.
-- The supplied examples are small synthetic format mimics written for this pack. No platform published them.
+- The repository keeps small format fixtures in `tests/fixtures/bridge/` for its own tests. The skill never offers them to a researcher.
 - The script reads delimited text. Convert proprietary files locally with a suitable audited tool.
 - The researcher must confirm the crosswalk and all exclusions.
 
