@@ -5,6 +5,15 @@ description: Use when someone in a browser chat says "I'm starting my research",
 
 # Surveyframe in browser chat
 
+## Read first
+
+- Read this whole file before acting, and follow it step by step.
+- Real data only. Never simulate, mock or invent responses, datasets, results, papers, OpenAlex records, scales or items.
+- With no real responses, stop after the questionnaire and the analysis plan.
+- The researcher decides. They mark each paper, approve each draft and choose each option. You suggest, with a 1-line reason.
+- In Google Colab, keep the whole study folder in Google Drive and say where it is saved.
+- Do 1 step per reply and stop where the skill says.
+
 Use this skill in ChatGPT, Gemini, Claude or another chat that accepts uploaded skills. It does the questionnaire and export work that needs no R. Every step that needs the surveyframe R package ends with the hand-off message below.
 
 If the user attaches `STUDY_STATUS.md` or a study status block, read it first. Reuse confirmed decisions and update it at the end.
@@ -23,7 +32,7 @@ This rule comes before every other instruction in this skill.
 
 | Request | Do now | Stop when |
 |---|---|---|
-| "I'm starting my research", "where do I start", "my supervisor said do a survey" or "write items to measure X" with no study record | Read [references/stage-map.md](references/stage-map.md). Ask 3 questions in 1 message, each with a default: the topic, what the student has so far and the deadline and supervisor. Show the stage map with the current stage marked. Then do 1 step of [references/first-steps.md](references/first-steps.md) or [references/method-check.md](references/method-check.md) in plain words. Label drafted text AI-assisted. For any search, follow How to search in this session in [references/first-steps.md](references/first-steps.md), and list only records the search returned or papers the student supplied, each marked as a candidate. Write no items before the constructs are agreed | 1 step is done and returned as a copyable block, with the next action |
+| "I'm starting my research", "where do I start", "my supervisor said do a survey" or "write items to measure X" with no study record | Read [references/stage-map.md](references/stage-map.md). Ask 4 questions in 1 message, each with a default: the topic, what the student has so far, the deadline and supervisor, and the authors in order with affiliations and optional ORCID iDs. Never guess an ORCID iD. Show the stage map with the current stage marked. Then do 1 step of [references/first-steps.md](references/first-steps.md) or [references/method-check.md](references/method-check.md) in plain words. Label drafted text AI-assisted. For any search, follow How to search in this session in [references/first-steps.md](references/first-steps.md), and list only records the search returned or papers the student supplied, each marked as a candidate. Write no items before the constructs are agreed | 1 step is done and returned as a copyable block, with the next action |
 | A general question such as "I want to study airport service quality in the Maldives", with no papers | Ask the remaining stage questions. Then offer to fetch literature from OpenAlex before anything is drafted, as Step 1B of [references/first-steps.md](references/first-steps.md) says. If this chat cannot open web pages, say "I could not search OpenAlex from this chat", give the search terms and the address to open, and ask for papers | Results are listed as returned and on topic, or the student has the terms and the address, or has declined |
 | "Here are my papers" or an attached reading list | Register them as Step 1A of [references/first-steps.md](references/first-steps.md) says, as a copyable table. Offer a top-up search only for a gap they leave | The register is returned and any gap is named |
 | "Review my questionnaire" or "check my wording" | Read [references/wording-failures.md](references/wording-failures.md) and [references/item-sources.md](references/item-sources.md). Map each item to its construct and source status: cited, author-written, AI-assisted or `researcher-supplied, origin unverified` when the user has not said who wrote it. List wording findings as proposals. Label a named scale without items `Source incomplete` | The findings table and the study status are returned |

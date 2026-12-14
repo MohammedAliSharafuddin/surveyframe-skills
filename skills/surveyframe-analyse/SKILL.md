@@ -5,6 +5,15 @@ description: Use when someone says "analyse my survey", "alpha is low", "which i
 
 # Analyse validated survey responses
 
+## Read first
+
+- Read this whole file before acting, and follow it step by step.
+- Real data only. Never simulate, mock or invent responses, datasets, results, papers, OpenAlex records, scales or items.
+- With no real responses, stop after the questionnaire and the analysis plan.
+- The researcher decides. They mark each paper, approve each draft and choose each option. You suggest, with a 1-line reason.
+- In Google Colab, keep the whole study folder in Google Drive and say where it is saved.
+- Do 1 step per reply and stop where the skill says.
+
 Run the analysis already declared in a validated surveyframe instrument and save an auditable evidence bundle. Choose no test from observed results.
 
 If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and add evidence paths and unresolved issues after the task.

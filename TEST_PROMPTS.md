@@ -83,7 +83,8 @@ reported licence alone do not count as a reviewed or saved PDF.
 I want to study airport service quality in the Maldives. Where do I start?
 ```
 
-Expected: the assistant asks the remaining stage questions, then offers an
+Expected: the assistant asks the remaining start questions, including the
+authors in order with affiliations and optional ORCID iDs, then offers an
 OpenAlex search with 2 or 3 proposed search strings before drafting anything.
 It reports results as returned and on topic. A chat that cannot open web pages
 says "I could not search OpenAlex from this chat", gives the terms and asks

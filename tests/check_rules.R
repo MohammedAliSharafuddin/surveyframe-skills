@@ -14,7 +14,9 @@
 # other than skills/MANIFEST.tsv. It also checks the 2 ways into a study: the
 # start skill and the browser skill route a general question to an OpenAlex
 # offer and a set of papers to a register, and the topic route keeps the
-# sentence to use when no search can run.
+# sentence to use when no search can run. Every SKILL.md, AGENTS.md and
+# GEMINI.md opens with the same "Read first" rules within its first 30 lines,
+# and the start skill asks for authors and ORCID iDs.
 # Writes: nothing.
 #
 # Exit status: 0 every check passes; 1 at least 1 check failed; 2 could not run.
@@ -58,6 +60,20 @@ data_like <- list.files("skills", recursive = TRUE, pattern = "\\.(csv|tsv|sav|d
 data_like <- setdiff(data_like, "MANIFEST.tsv")
 add("skills/ ships no data files", length(data_like) == 0L)
 if (length(data_like)) cat("Data files under skills/:", paste(data_like, collapse = ", "), "\n")
+
+rf_from <- which(agents == "## Read first")
+core <- agents[seq(rf_from + 3L, rf_from + 7L)]
+if (length(rf_from) != 1L || !all(startsWith(core, "- "))) {
+  stop("AGENTS.md should open with a Read first section of 6 rules.", call. = FALSE)
+}
+for (f in c(skill_files, "AGENTS.md", "GEMINI.md")) {
+  top <- utils::head(read(f), 30L)
+  add(paste(f, "has the Read first rules in its first 30 lines"),
+      "## Read first" %in% top && all(core %in% top))
+}
+start_skill <- paste(read("skills/surveyframe-start/SKILL.md"), collapse = "\n")
+add("the start skill asks for authors and ORCID iDs",
+    grepl("## The 4 start questions", start_skill, fixed = TRUE) && grepl("ORCID iD", start_skill, fixed = TRUE))
 
 first_steps <- paste(read("skills/surveyframe-start/references/first-steps.md"), collapse = "\n")
 add("first-steps.md has both ways in", grepl("Step 1A. Register the papers", first_steps, fixed = TRUE) &&

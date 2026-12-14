@@ -108,6 +108,12 @@ run("map_columns unknown platform", 2L, "skills/surveyframe-bridge/scripts/map_c
     "--platform", "unknown", "--output", o("crosswalk-unknown.csv"))
 run("new_study creates a study folder", 0L, "skills/surveyframe-start/scripts/new_study.R",
     o("study"), "Synthetic smoke study")
+Sys.setenv(COLAB_RELEASE_TAG = "smoke-test")
+run("new_study in Colab outside Drive", 2L, "skills/surveyframe-start/scripts/new_study.R",
+    o("colab-study"))
+run("new_study in Colab with --allow-temporary", 0L, "skills/surveyframe-start/scripts/new_study.R",
+    "--allow-temporary", o("colab-temporary"))
+Sys.unsetenv("COLAB_RELEASE_TAG")
 run("new_study into a used folder", 2L, "skills/surveyframe-start/scripts/new_study.R", o("study"))
 same <- identical(readLines("STUDY_STATUS.md", warn = FALSE),
                   readLines("skills/surveyframe-start/references/study-status.md", warn = FALSE))

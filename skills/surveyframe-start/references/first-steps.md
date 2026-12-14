@@ -37,7 +37,7 @@ Run the searches as [How to search in this session](#how-to-search-in-this-sessi
 
 If the student declines, record `search declined` with the date and go on to Step 3 with the problem statement marked `not yet checked against literature`.
 
-Saved files: `sources/search/<name>/candidates.tsv` and `search.tsv` per search, or a search log in `sources/search/log.md` when the chat cannot write files.
+Saved files: `sources/search/<name>/candidates.tsv` and `search.tsv` per search, inside the study folder, or a search log in `sources/search/log.md` when the chat cannot write files. In Google Colab the study folder is in Google Drive, so these files survive a runtime reset.
 
 ## How to search in this session
 
@@ -68,7 +68,9 @@ Rules for every route:
 
 ## Step 2. Choose your sources
 
-The student reads the on-topic candidates and the papers they brought, and marks each `keep`, `drop` or `hold` with 1 reason. Offer a recommended mark from the title and abstract, labelled AI-assisted. The student decides.
+The student reads the candidates and the papers they brought, and marks each `keep`, `drop` or `hold` with 1 reason. The assistant never marks a paper and never keeps or drops papers by matching title words in code.
+
+Show the records in batches of 10 as a table: number, title, year, DOI or OpenAlex ID, a suggested mark and a 1-line reason from the title and abstract, labelled AI-assisted. The student replies with their marks. When more than half of a search's records look off topic, refine the terms before screening, as the search rules above say, rather than screening a poor list. Draft nothing from a paper until the student has read it and marked it `keep`.
 
 Saved file: `sources/screening.md`.
 

@@ -2,7 +2,7 @@
 
 **Real data only.** These skills never generate, simulate or fabricate survey responses, datasets or literature records. When a study has no real responses yet, the work stops after the questionnaire and the analysis plan. AI assistants working in this repository read [AGENTS.md](AGENTS.md) first.
 
-If you have only a topic, start with `surveyframe-start`. It asks 3 questions, shows where you are among the 12 stages of a survey study and does the next step with you, from the first literature search to the constructs you will measure. You can start with a set of papers you have read, which is the stronger start, or with a general question such as "I want to study airport service quality in the Maldives". From a general question the skill first offers to search OpenAlex, and it says so plainly when it cannot search.
+If you have only a topic, start with `surveyframe-start`. It asks 4 questions, including the authors and their ORCID iDs, shows where you are among the 12 stages of a survey study and does the next step with you, from the first literature search to the constructs you will measure. You can start with a set of papers you have read, which is the stronger start, or with a general question such as "I want to study airport service quality in the Maldives". From a general question the skill first offers to search OpenAlex, and it says so plainly when it cannot search.
 
 Start with **a questionnaire review**, **a survey export check** or **a literature search**. The first two prompts work with files you attach to browser chat. Use R and Surveyframe when you want to validate an actual `.sframe`, run the declared analysis or render a report from saved evidence.
 
@@ -77,6 +77,31 @@ ChatGPT, Gemini and Claude accept uploaded skills. Download [browser/surveyframe
 - Qwen Chat takes no skills or zip files. Attach `SKILL.md` and the references a request needs, and start with "Follow the attached SKILL.md for this request."
 
 The skill reviews questionnaires, checks item sources, inspects exports, proposes column crosswalks and checks a draft's numbers against results files you upload. It computes no statistic. Steps that need the surveyframe R package end with a hand-off to SurveyStudio or to an AI tool that runs R. Tested on 2026-12-10 with made-up test files. In Gemini with `@surveyframe-browser`, the drafting intake, crosswalk, number check and hand-off passed, and the questionnaire review missed the Source incomplete label. In Qwen Chat with attached files, the review, number check and hand-off passed. Tests in ChatGPT and Claude are in progress.
+
+## Use in Google Colab
+
+Colab deletes its local disk when the runtime resets, so keep the study in Google Drive. In a Python cell:
+
+```python
+# colab_setup.py: mount Drive and fetch the skills
+from google.colab import drive
+drive.mount('/content/drive')
+!git clone https://github.com/MohammedAliSharafuddin/surveyframe-skills.git /content/surveyframe-skills
+!apt-get install -y -q r-base libcurl4-openssl-dev libssl-dev
+!Rscript -e "install.packages(c('surveyframe', 'httr2'), repos = 'https://cloud.r-project.org')"
+!cd /content/surveyframe-skills && Rscript scripts/doctor.R --check
+```
+
+Then start Gemini with this prompt:
+
+```text
+Read /content/surveyframe-skills/GEMINI.md and the whole of
+skills/surveyframe-start/SKILL.md before doing anything, and follow them.
+Keep my study folder under /content/drive/MyDrive/surveyframe/.
+I want to study [your topic].
+```
+
+`new_study.R` refuses a Colab study folder outside Drive, and the skills save every search, draft, `.sframe` file and report inside that folder.
 
 ## 4. Continue in Surveyframe
 

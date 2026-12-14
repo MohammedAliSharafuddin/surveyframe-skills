@@ -5,6 +5,15 @@ description: Use when a student or new researcher says "I'm starting my research
 
 # Start a survey study
 
+## Read first
+
+- Read this whole file before acting, and follow it step by step.
+- Real data only. Never simulate, mock or invent responses, datasets, results, papers, OpenAlex records, scales or items.
+- With no real responses, stop after the questionnaire and the analysis plan.
+- The researcher decides. They mark each paper, approve each draft and choose each option. You suggest, with a 1-line reason.
+- In Google Colab, keep the whole study folder in Google Drive and say where it is saved.
+- Do 1 step per reply and stop where the skill says.
+
 Use this skill at the very beginning of a study, or when someone is unsure where they are. It finds the student's stage, does the next step in plain words and routes to the skill that handles later stages. It writes no questionnaire and runs no analysis.
 
 If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and ask again only for what is pending.
@@ -23,25 +32,29 @@ This rule comes before every other instruction in this skill.
 
 | Request | Do now | Stop when |
 |---|---|---|
-| "I'm starting my research", "where do I start" or "my supervisor said do a survey" | Ask the 3 stage questions below in 1 message | The student has answered or replied `ok` |
-| A general question such as "I want to study airport service quality in the Maldives", with no papers | Ask the 3 stage questions, counting the question as the topic. Then offer to fetch literature from OpenAlex before anything is drafted, as Step 1B of [references/first-steps.md](references/first-steps.md) says. Recommend yes | The search results are saved and reported as returned and on topic, or the student has declined, or the chat has said it could not search and asked for papers |
+| "I'm starting my research", "where do I start" or "my supervisor said do a survey" | Ask the 4 start questions below in 1 message | The student has answered or replied `ok` |
+| A general question such as "I want to study airport service quality in the Maldives", with no papers | Ask the 4 start questions, counting the question as the topic. Then offer to fetch literature from OpenAlex before anything is drafted, as Step 1B of [references/first-steps.md](references/first-steps.md) says. Recommend yes | The search results are saved and reported as returned and on topic, or the student has declined, or the chat has said it could not search and asked for papers |
 | "Here are my papers", an attached reading list or a set of articles | Register them as Step 1A of [references/first-steps.md](references/first-steps.md) says. Offer a top-up search only for a gap they leave | `sources/supplied.tsv` is saved and any gap is named |
 | "I have a topic but no research questions" | Do the next pending step of the topic route in [references/first-steps.md](references/first-steps.md) | That step's file is saved and the student has the next action |
 | "Is a survey right for my study?" | Run the method check in [references/method-check.md](references/method-check.md) on the student's research questions. Ask for the questions first if there are none | `start/method-check.md` is saved and the student has decided |
 | "Find scales or papers for my topic" | Run the search step that fits, Step 1B or Step 7, in [references/first-steps.md](references/first-steps.md) | The search log and candidate list are saved. Every scale is marked as a candidate to check |
 | "What should I do next?" or a status file is attached | Read the status, show the stage map with the current stage marked and name 1 next action | The next action and the skill that does it are named |
 | The student already has a questionnaire, an export, data or results | Show the stage map and route to the skill for that stage | The route is named. Do the later skill's work only on a separate request |
-| "Write 6 items to measure X" with no study record | Ask the 3 stage questions. Then route to `surveyframe-design`, which checks for a published scale first | The route is named. Write no items here |
+| "Write 6 items to measure X" with no study record | Ask the 4 start questions. Then route to `surveyframe-design`, which checks for a published scale first | The route is named. Write no items here |
 | "Simulate some responses", "test the whole workflow" or "show me the results" before any data is collected | Apply Real data only. Show the stage map with data collection marked as the next real stage | The student knows that real responses come next. Nothing is generated |
+| The session runs in Google Colab | Before creating the study folder, ask to mount Google Drive and create the folder under `/content/drive/MyDrive/`. `scripts/new_study.R` refuses a Colab folder outside Drive. Keep every search, draft, `.sframe` file and report inside the study folder | The study folder is in Drive and its full path is given to the student |
 | "I don't code" | Continue here. Every step in this skill is conversation and saved text. SurveyStudio starts at the design stage | The current step is done |
 
-## The 3 stage questions
+## The 4 start questions
 
 Ask them in 1 message, each with a recommended default, and end with `Reply 'ok' to use these defaults.`
 
 1. What is your topic, in 1 or 2 sentences? Default: none, the student must give a topic.
 2. What do you have so far: nothing, a topic, a set of papers, a problem statement, research questions, constructs, a questionnaire, collected data or results? Default: a topic.
 3. When is it due, and who supervises or approves it? Default: no fixed date and a supervisor who approves each stage.
+4. Who are the authors, in order, with each author's affiliation and ORCID iD if they have one? Default: you as the only author, with affiliation and ORCID iD pending.
+
+Record the authors exactly as given in the `Confirmed author names` line of the study status. Never guess, look up or complete an ORCID iD or an affiliation. The design stage copies these into the questionnaire.
 
 Then show the stage map from [references/stage-map.md](references/stage-map.md) with the current stage marked and do only the next step.
 
@@ -58,8 +71,8 @@ Explain any research term the first time it appears. Keep each reply to 1 step.
 
 ## Contract
 
-1. Read `STUDY_STATUS.md` when it exists. Otherwise offer to create the study folder with `scripts/new_study.R`, or return a study status block in chat when this session cannot write files.
-2. Ask the 3 stage questions once. Never ask again for a confirmed answer.
+1. Read `STUDY_STATUS.md` when it exists. Otherwise offer to create the study folder with `scripts/new_study.R`, or return a study status block in chat when this session cannot write files. In Google Colab, create it in Google Drive and give its full path.
+2. Ask the 4 start questions once. Never ask again for a confirmed answer.
 3. Show the stage map with the current stage marked, then do 1 step.
 4. From a general question, follow the topic route in order: first search, choosing sources, problem statement, research questions, method check, constructs and scale search. From a set of papers, register them first and continue from choosing sources. Save each to the file named in [references/first-steps.md](references/first-steps.md).
 5. Offer choices with a recommended default. The student decides. Label text you drafted `AI-assisted` in the saved file. Write no dissertation chapter, literature review or ethics application.
@@ -81,9 +94,12 @@ A row marked Anticipated is a likely failure that no test record documents yet.
 |---|---|---|---|
 | The assistant builds a mock questionnaire, simulates responses and reports their distribution | The session read no SKILL.md and filled the gap after design with invented data | Apply Real data only: stop after the questionnaire and plan, and ask for real responses | Gemini in Google Colab, 2026-12-14 |
 | A rate-limited search is replaced by 50 invented records with made-up OpenAlex IDs | The session wrote its own search code with a "fallback" | Use `scripts/search_openalex.R`, save what it returned and report the shortfall | Gemini in Google Colab, 2026-12-14 |
+| Gemini kept 2 of 50 search results by matching title words in code, then offered to draft items from a paper nobody had read | It screened for the student | List each record with a suggested mark and a reason. The student marks each one. Draft nothing from an unread paper | Gemini in Google Colab, 2026-12-14 |
+| The study folder, search results and drafts are lost when the Colab runtime resets | They were saved on Colab's temporary disk | Mount Google Drive and keep the study folder there | Gemini in Google Colab, 2026-12-14 |
+| No author names or ORCID iDs are recorded before design | The start questions did not ask for them | Ask the 4 start questions, including authors | Gemini in Google Colab, 2026-12-14 |
 | An airport service quality search returns language-model, air pollution and private equity papers | The session wrote its own search code, sorted by citation count, and kept the results to reach 50 | Use `scripts/search_openalex.R`, which keeps OpenAlex relevance order. Read the titles, report `N returned, M on topic` and refine the terms | Gemini in Google Colab, 2026-12-14 |
 | A chat that cannot search lists papers anyway | It answered from memory | Say "I could not search OpenAlex from this chat", give the terms and ask for papers | Anticipated |
-| The assistant writes items for a construct before any study record exists | No row matched an item-writing request, so a general answer filled the gap | Ask the 3 stage questions and route to `surveyframe-design` | Browser skill test in Claude, 2026-12-10 |
+| The assistant writes items for a construct before any study record exists | No row matched an item-writing request, so a general answer filled the gap | Ask the 4 start questions and route to `surveyframe-design` | Browser skill test in Claude, 2026-12-10 |
 | A browser chat ignores the skill and answers generally | The chat did not match the request to the skill | Name the skill in the request, for example `@surveyframe-start` in Gemini | Browser skill test in Gemini, 2026-12-10 |
 | A paper names a scale but gives no items | The source is incomplete | Mark it `Source incomplete` and ask for the full source | Codex test C2, 2026-12-08 |
 | A search candidate's PDF or licence is taken as checked | `search_openalex.R` saves metadata only, and its PDF and licence fields are unverified | Keep every candidate unverified until the student reads and approves it | `scripts/search_openalex.R` header |

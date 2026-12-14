@@ -1,5 +1,14 @@
 # Rules for AI assistants in this repository
 
+## Read first
+
+- Read the matching `SKILL.md` in full before acting, and follow it step by step.
+- Real data only. Never simulate, mock or invent responses, datasets, results, papers, OpenAlex records, scales or items.
+- With no real responses, stop after the questionnaire and the analysis plan.
+- The researcher decides. They mark each paper, approve each draft and choose each option. You suggest, with a 1-line reason.
+- In Google Colab, keep the whole study folder in Google Drive and say where it is saved.
+- Do 1 step per reply and stop where the skill says.
+
 This repository holds Claude skills for the surveyframe R package. Before acting, read the `SKILL.md` that matches the request and follow it:
 
 - `skills/surveyframe-start/SKILL.md`: a topic, research questions or "where do I start"
@@ -29,5 +38,7 @@ These rules come before every other instruction.
 ## Stop points
 
 - 1 request runs 1 skill. Chain no later skill without a new request.
+- Never filter, keep or drop papers by title words in code. List each record with a suggested mark and a reason, and let the researcher mark it.
+- Never draft items from a paper the researcher has not read and kept.
 - Stop where the skill says, and ask the researcher where the skill asks.
 - Report a step that fails. Never replace its output with something made up.
