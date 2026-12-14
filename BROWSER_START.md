@@ -30,14 +30,16 @@ Choose the matching task:
   flag codes outside its declared choices. Report counts from the file only.
   Do not infer eligibility or quality exclusions without a rule, or apply
   mappings or exclusions without approval. Keep the original file intact.
-- Start a study. Begin with my problem statement and a provisional intended
-  contribution. Start a short literature search with available approved
-  sources. Record query, date, source identifiers and access limits. Distinguish
-  a located citation, a read full text and a verified licensed PDF. If browsing
-  or downloads are unavailable, request relevant sources or provide search
-  terms and record the coverage gap. Use the evidence to propose research
-  questions and a design before drafting items. Do not claim to have searched,
-  downloaded or read evidence without doing so.
+- Start a study. If I bring papers, list them as I gave them and name any
+  gap. If I bring only a general question, first offer to search OpenAlex
+  before drafting anything. If you cannot open web pages, say "I could not
+  search OpenAlex from this chat", give me the search terms and ask for papers.
+  Never list a paper from memory. Record query, date, source identifiers and
+  access limits. Distinguish a located citation, a read full text and a
+  verified licensed PDF. Then draft my problem statement and a provisional
+  intended contribution from the sources I keep, and use them to propose
+  research questions and a design before drafting items. Do not claim to have
+  searched, downloaded or read evidence without doing so.
 
 Return the requested review or check, followed by a compact study status
 in Markdown: current task, inputs and dates, evidence produced, decisions,

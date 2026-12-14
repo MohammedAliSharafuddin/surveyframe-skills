@@ -11,7 +11,10 @@
 # section with the 4 shared rules from AGENTS.md, GEMINI.md matches AGENTS.md,
 # README.md opens with the rule, the study status template and its copy in the
 # start skill match, and no file under skills/ is a CSV, TSV or data file
-# other than skills/MANIFEST.tsv.
+# other than skills/MANIFEST.tsv. It also checks the 2 ways into a study: the
+# start skill and the browser skill route a general question to an OpenAlex
+# offer and a set of papers to a register, and the topic route keeps the
+# sentence to use when no search can run.
 # Writes: nothing.
 #
 # Exit status: 0 every check passes; 1 at least 1 check failed; 2 could not run.
@@ -55,6 +58,20 @@ data_like <- list.files("skills", recursive = TRUE, pattern = "\\.(csv|tsv|sav|d
 data_like <- setdiff(data_like, "MANIFEST.tsv")
 add("skills/ ships no data files", length(data_like) == 0L)
 if (length(data_like)) cat("Data files under skills/:", paste(data_like, collapse = ", "), "\n")
+
+first_steps <- paste(read("skills/surveyframe-start/references/first-steps.md"), collapse = "\n")
+add("first-steps.md has both ways in", grepl("Step 1A. Register the papers", first_steps, fixed = TRUE) &&
+      grepl("Step 1B. First search from a general question", first_steps, fixed = TRUE))
+add("first-steps.md says when no search can run",
+    grepl("I could not search OpenAlex from this chat", first_steps, fixed = TRUE))
+add("first-steps.md bars sorting by citation count", grepl("never sort by citation count", first_steps, fixed = TRUE))
+for (f in c("skills/surveyframe-start/SKILL.md", "browser/surveyframe-browser/SKILL.md")) {
+  skill <- paste(read(f), collapse = "\n")
+  add(paste(f, "routes a general question to the OpenAlex offer"),
+      grepl("I want to study airport service quality in the Maldives", skill, fixed = TRUE) &&
+        grepl("Step 1B", skill, fixed = TRUE))
+  add(paste(f, "routes a set of papers to the register"), grepl("Step 1A", skill, fixed = TRUE))
+}
 
 failed <- results$status == "FAIL"
 for (i in seq_len(nrow(results))) cat(sprintf("%-5s %s\n", results$status[i], results$check[i]))

@@ -4,9 +4,9 @@ The 12 stages of a survey study in the surveyframe workflow. Show this map with 
 
 | Stage | Plain name | You are here if you have | Done when you have | Skill |
 |---|---|---|---|---|
-| 1 | Open the study and search | A topic | A problem statement and a first search log | `surveyframe-start` |
+| 1 | Open the study and search | A general question or a set of papers | A first search log, or a register of the papers you brought | `surveyframe-start` |
 | 2 | Choose your sources | A search log | A list of sources you have read and approved | `surveyframe-start` |
-| 3 | Find the gap and the questions | Approved sources | Research questions, a method check and constructs | `surveyframe-start` |
+| 3 | Find the gap and the questions | Approved sources | A problem statement, research questions, a method check and constructs | `surveyframe-start` |
 | 4 | Ethics and data handling | Research questions and a method | Your institution's ethics decision and a consent plan | `surveyframe-start` records it. The institution decides |
 | 5 | Choose or build measures | Constructs | Each construct matched to a published scale or a new candidate item pool | `surveyframe-design` |
 | 6 | Draft the questionnaire and the analysis plan | Measures | A validated `.sframe` file and a declared analysis plan | `surveyframe-design` |
@@ -23,7 +23,7 @@ Mark these in the study status as pending until the student reports the decision
 
 ## Example map in chat
 
-For a student with a topic and nothing else:
+For a student with a general question and nothing else:
 
 ```
 1 Open the study and search      <- you are here

@@ -21,7 +21,8 @@ These rules come before every other instruction.
 ## Use the package, not an imitation of it
 
 - Build a questionnaire with surveyframe functions or SurveyStudio. Never hand-write HTML, JSON or a plain list that stands in for a `.sframe` file.
-- Search for literature with `scripts/search_openalex.R`. Never write a search loop of your own, and never invent a contact email address for an API.
+- Search for literature with `scripts/search_openalex.R`. Never write a search loop of your own, never sort a search by citation count, and never invent a contact email address for an API.
+- A study starts from a set of papers the researcher brings or from a general question. From a general question, offer to search OpenAlex before drafting anything, and follow `skills/surveyframe-start/references/first-steps.md`. If no search can run, say so and ask for papers.
 - `scripts/build_manifest.R`, `scripts/build_function_map.R` and `scripts/build_browser_skill.R` maintain this repository. A study never needs them.
 - `tests/` holds test scripts and made-up fixtures for this repository's own checks. Never copy, adapt or imitate them for a study.
 

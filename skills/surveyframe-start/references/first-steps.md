@@ -1,12 +1,80 @@
 # The topic route
 
-Author-written guidance for students who have a topic and nothing else. Do 1 step per reply, in this order, and save each step's file in the study folder. Skip a step the status file already records as done.
+Author-written guidance for students at the start of a study. Do 1 step per reply, in this order, and save each step's file in the study folder. Skip a step the status file already records as done.
 
-The worked example throughout is synthetic: a student interested in how first-year students use the campus library.
+The worked example throughout is an illustration, not data: a student interested in how first-year students use the campus library.
 
-## Step 1. Problem statement
+## 2 ways in
 
-What it is: 3 to 5 sentences on what is happening and why it is a problem or an open question. 1 sentence names who is affected.
+A study starts in 1 of 2 ways. Ask which applies when it is not clear.
+
+| The student brings | First step | Then |
+|---|---|---|
+| A set of papers, a reference list or a reading list | Step 1A: register the papers they supplied | Offer a top-up search only for a gap the papers leave, such as no study in the student's setting |
+| A general question, such as "I want to study airport service quality in the Maldives" | Step 1B: offer to fetch literature from OpenAlex before anything else is drafted. Recommend yes | Step 2 |
+
+Papers the student has already read are the stronger start, because their relevance is known. A general question works as well, as long as the first step is a real search that the student screens before anything is drafted from it.
+
+## Step 1A. Register the papers the student brought
+
+Save 1 row per paper in `sources/supplied.tsv` with these columns: `source_id`, `citation_as_given`, `doi_or_link`, `supplies` (context, a scale, items or a method) and `read_by_student` (yes or no). Copy each citation as the student gave it. Add no paper from memory, and correct no detail you cannot check against the file or link they gave.
+
+Then name any gap the papers leave, in 1 sentence, and offer a top-up search for that gap only.
+
+Saved file: `sources/supplied.tsv`.
+
+## Step 1B. First search from a general question
+
+Ask once: "Shall I search OpenAlex for published studies on this before we draft anything? Reply 'ok' to search with the terms below." Propose 2 or 3 searches built from the student's own words, each with 1 idea:
+
+| Search | Built from | Worked example for the library study |
+|---|---|---|
+| The topic itself | The construct and the kind of service | `library study room use students` |
+| The setting | The place or population | `first-year university students library` |
+| The measure | The construct and the word scale | `library service quality scale` |
+
+Run the searches as [How to search in this session](#how-to-search-in-this-session) says. Then report, per search, how many records came back and how many look on topic from their titles. Name no paper that is not in the saved results.
+
+If the student declines, record `search declined` with the date and go on to Step 3 with the problem statement marked `not yet checked against literature`.
+
+Saved files: `sources/search/<name>/candidates.tsv` and `search.tsv` per search, or a search log in `sources/search/log.md` when the chat cannot write files.
+
+## How to search in this session
+
+Use the first route this session supports. Say which one you used.
+
+1. **R runs here** (Claude Code, Codex, a Colab notebook with R installed). Run the pack's script, 1 search per command and a new folder per search:
+
+   ```
+   Rscript scripts/search_openalex.R --all-access "library study room use students" sources/search/topic 25
+   ```
+
+   Use `--all-access` for a scoping search, because many scale papers are closed access. Leave it out only when the student wants open-access PDFs to stage with `scripts/stage_literature.R`.
+2. **No R, but this chat can open web pages.** Open this address with the search terms in place of `TERMS`, joined by `+`, and list only the records it returns, with the address and the date:
+
+   ```
+   https://api.openalex.org/works?search=TERMS&filter=type:article,is_retracted:false&per_page=25&select=id,doi,title,publication_year
+   ```
+
+3. **Neither.** Say plainly: "I could not search OpenAlex from this chat." Give the student the search terms and the address above to open in their own browser, or ask for papers from their library database or Google Scholar. Record the search as `not run` and name the reason.
+
+Rules for every route:
+
+- Never write a search loop of your own, never sort by citation count and never invent a contact email address for the API. A Colab session that did all 3 got language-model and air pollution papers for an airport service quality search.
+- Never fill a gap with papers from memory or with invented records. A search that fails, is rate limited or returns little is reported as it is, with what was saved.
+- Read every title. Mark a record off topic when its title shows it is about something else. Report `N returned, M on topic`, and never pad a list to reach a target number.
+- When most records are off topic, refine the terms and search again, at most twice. Then report the shortfall and ask the student for papers.
+- Every record stays `candidate, source not yet read` until the student reads it.
+
+## Step 2. Choose your sources
+
+The student reads the on-topic candidates and the papers they brought, and marks each `keep`, `drop` or `hold` with 1 reason. Offer a recommended mark from the title and abstract, labelled AI-assisted. The student decides.
+
+Saved file: `sources/screening.md`.
+
+## Step 3. Problem statement
+
+What it is: 3 to 5 sentences on what is happening and why it is a problem or an open question. 1 sentence names who is affected. Cite only sources the student kept in Step 2.
 
 Template for the student to fill:
 
@@ -15,19 +83,19 @@ Template for the student to fill:
 3. Consequence: This matters because [who is affected and how].
 4. Purpose: This study will [describe, compare or explain] [what] among [whom].
 
-Synthetic example: "The university library added group study rooms in 2025. Staff do not know which first-year students use them or why others do not. Without this, the library cannot plan its spending. This study will describe library use among first-year students and the reasons for non-use."
+Worked example (illustration only): "The university library added group study rooms in 2025. Staff do not know which first-year students use them or why others do not. Without this, the library cannot plan its spending. This study will describe library use among first-year students and the reasons for non-use."
 
 Offer the template and up to 2 options built from the student's own words, labelled AI-assisted. The student writes the final version.
 
 Saved file: `start/problem-statement.md`.
 
-## Step 2. Research questions
+## Step 4. Research questions
 
 What they are: the 2 to 4 questions the study will answer. Each must be answerable with data the student can collect.
 
 3 common kinds:
 
-| Kind | Asks | Synthetic example |
+| Kind | Asks | Worked example (illustration only) |
 |---|---|---|
 | Descriptive | How much, how many or how often | How often do first-year students use the library's study rooms? |
 | Comparative | Do groups differ | Does study room use differ between students who live on campus and those who commute? |
@@ -37,36 +105,34 @@ Check each question: it names 1 population, it names what is measured and it can
 
 Saved file: `start/research-questions.md`.
 
-## Step 3. Method check
+## Step 5. Method check
 
 Run [method-check.md](method-check.md) on the research questions.
 
 Saved file: `start/method-check.md`.
 
-## Step 4. Constructs
+## Step 6. Constructs
 
-What a construct is: an idea that cannot be observed directly and is measured through several questions, such as sense of belonging or academic stress. Simple facts such as age, year of study or number of library visits are measured with 1 question and are not constructs.
+What a construct is: an idea that cannot be observed directly and is measured through more than 1 question, such as sense of belonging or academic stress. Simple facts such as age, year of study or number of library visits are measured with 1 question and are not constructs.
 
 For each research question list:
 
 | Research question | Constructs | Simple facts | Definition in 1 sentence | Source of the definition |
 |---|---|---|---|---|
 
-The definition's source is a paper the student supplied, a candidate from the search log or `AI-assisted, to check`.
+The definition's source is a paper the student kept in Step 2, a candidate from the search log or `AI-assisted, to check`.
 
 Saved file: `start/constructs.md`.
 
-## Step 5. Scoping search
+## Step 7. Scale search
 
-What it is: a first search for published studies and existing scales for each construct. Reusing a published scale is usually better than writing new items, because it has evidence behind it.
+What it is: a search for existing scales for each construct. Reusing a published scale is usually better than writing new items, because it has evidence behind it.
 
-If R runs in this session, use the pack's `scripts/search_openalex.R` with 1 construct and population per search:
+Search 1 construct and population at a time, by the route in [How to search in this session](#how-to-search-in-this-session):
 
 ```
-Rscript scripts/search_openalex.R "sense of belonging scale university students" sources/search/belonging 25
+Rscript scripts/search_openalex.R --all-access "sense of belonging scale university students" sources/search/belonging 25
 ```
-
-It writes `candidates.tsv` and `search.tsv`. Its PDF and licence fields are unverified. If R or internet access is missing, ask the student to supply papers from their library database and record that the search was manual.
 
 For each construct, record up to 3 candidate scales from the saved results or the student's papers, each marked `candidate, source not yet read`. Name no scale that is not in a saved file.
 

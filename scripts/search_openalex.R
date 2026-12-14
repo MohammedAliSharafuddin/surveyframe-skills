@@ -1,10 +1,17 @@
 # scripts/search_openalex.R: search one OpenAlex results page and save candidates.
 #
 # Usage:
-#   Rscript scripts/search_openalex.R "search terms" NEW_OUTPUT_DIR [limit]
+#   Rscript scripts/search_openalex.R [--all-access] [--dry-run] "search terms" NEW_OUTPUT_DIR [limit]
 #   Rscript scripts/search_openalex.R --help
 #
 # Requires httr2. Limit defaults to 50 (range 1-100).
+# Results come in OpenAlex relevance order, 1 request per search. Never sort a
+# search by citation count: in a Colab test that put language-model and air
+# pollution papers at the top of an airport service quality search.
+# By default only open-access articles are kept, so that candidates can be
+# staged as PDFs. --all-access keeps closed-access articles too, which a
+# scoping search for scales usually needs. --dry-run prints the request address
+# and exits without searching or writing anything.
 # Optional: set OPENALEX_API_KEY in the local process environment.
 # Writes candidates.tsv and search.tsv. PDF and licence fields are unverified.
 # A rate limit (HTTP 429) or a busy server (HTTP 503) is retried up to 4 times,
@@ -22,6 +29,11 @@ if (length(args) == 1L && args[[1L]] %in% c("--help", "-h")) {
 }
 options(error = function() quit(status = 2, save = "no"))
 
+flags <- args[args %in% c("--all-access", "--dry-run")]
+args <- args[!args %in% flags]
+if (any(startsWith(args, "--"))) {
+  stop("Unknown option. See --help.", call. = FALSE)
+}
 if (!length(args) %in% c(2L, 3L) || !nzchar(trimws(args[[1L]]))) {
   stop("Supply search terms and a new output directory. See --help.", call. = FALSE)
 }
@@ -38,11 +50,17 @@ if (!requireNamespace("httr2", quietly = TRUE)) {
   stop("Install the R package httr2 to use OpenAlex search.", call. = FALSE)
 }
 
+filter <- "type:article,is_retracted:false"
+if (!"--all-access" %in% flags) filter <- paste0(filter, ",is_oa:true")
 request <- httr2::request("https://api.openalex.org/works")
 request <- httr2::req_url_query(
-  request, search = query, filter = "type:article,is_retracted:false,is_oa:true",
+  request, search = query, filter = filter,
   per_page = limit, select = "id,doi,title,publication_year,best_oa_location,locations"
 )
+if ("--dry-run" %in% flags) {
+  cat(request$url, "\n", sep = "")
+  quit(status = 0, save = "no")
+}
 key <- Sys.getenv("OPENALEX_API_KEY")
 if (nzchar(key)) request <- httr2::req_auth_bearer_token(request, key)
 request <- httr2::req_retry(httr2::req_timeout(request, 30), max_tries = 4L)
@@ -88,5 +106,7 @@ utils::write.table(candidates, file.path(output, "candidates.tsv"), sep = "\t", 
 metadata <- data.frame(query, searched_at_utc = format(Sys.time(), tz = "UTC", usetz = TRUE),
                        total_matches = field(result$meta, "count"), candidates_saved = nrow(candidates))
 utils::write.table(metadata, file.path(output, "search.tsv"), sep = "\t", row.names = FALSE)
-cat(sprintf("Saved %d unreviewed OpenAlex candidates. No PDFs downloaded.\n", nrow(candidates)))
+cat(sprintf("Saved %d unreviewed OpenAlex candidates from %s matches. No PDFs downloaded.\n",
+            nrow(candidates), field(result$meta, "count")))
+cat("Read every title and mark off-topic records before using any of them.\n")
 quit(status = as.integer(nrow(candidates) == 0L), save = "no")

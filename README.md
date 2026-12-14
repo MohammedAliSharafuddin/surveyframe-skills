@@ -2,7 +2,7 @@
 
 **Real data only.** These skills never generate, simulate or fabricate survey responses, datasets or literature records. When a study has no real responses yet, the work stops after the questionnaire and the analysis plan. AI assistants working in this repository read [AGENTS.md](AGENTS.md) first.
 
-If you have only a topic, start with `surveyframe-start`. It asks 3 questions, shows where you are among the 12 stages of a survey study and does the next step with you, from the problem statement to the constructs you will measure.
+If you have only a topic, start with `surveyframe-start`. It asks 3 questions, shows where you are among the 12 stages of a survey study and does the next step with you, from the first literature search to the constructs you will measure. You can start with a set of papers you have read, which is the stronger start, or with a general question such as "I want to study airport service quality in the Maldives". From a general question the skill first offers to search OpenAlex, and it says so plainly when it cannot search.
 
 Start with **a questionnaire review**, **a survey export check** or **a literature search**. The first two prompts work with files you attach to browser chat. Use R and Surveyframe when you want to validate an actual `.sframe`, run the declared analysis or render a report from saved evidence.
 
@@ -63,7 +63,7 @@ For a reproducible metadata search in an R session with `httr2` and internet acc
 Rscript scripts/search_openalex.R "university library study room booking student satisfaction" literature/openalex-first 50
 ```
 
-Use a new output directory for each query. The command saves unreviewed results to `candidates.tsv` and the query, date and counts to `search.tsv`. It selects open-access articles and exposes reported PDF locations and licences for screening. You can set `OPENALEX_API_KEY` in the local environment for your own request budget. Keep the key out of chat, commands you share and version control. [OpenAlex authentication](https://help.openalex.org/api/authentication/)
+Use a new output directory for each query. The command saves unreviewed results to `candidates.tsv` and the query, date and counts to `search.tsv`, in OpenAlex relevance order. By default it selects open-access articles and exposes reported PDF locations and licences for screening. Add `--all-access` to keep closed-access articles too, which a search for published scales usually needs. `--dry-run` prints the request address without searching. Read every title before using a result, because a loose search returns off-topic papers. You can set `OPENALEX_API_KEY` in the local environment for your own request budget. Keep the key out of chat, commands you share and version control. [OpenAlex authentication](https://help.openalex.org/api/authentication/)
 
 The search fetches **metadata and candidate PDF links**. The full workflow also needs relevance screening, licence verification for each PDF copy and saved downloads. Screening, licence checks and downloads stay with the researcher. See the [browser starter](BROWSER_START.md) and [test results](VALIDATION.md).
 
@@ -82,7 +82,7 @@ The skill reviews questionnaires, checks item sources, inspects exports, propose
 
 | Task | Skill |
 |---|---|
-| Start from a topic: problem statement, research questions, method check and constructs | `surveyframe-start` |
+| Start from a general question or a set of papers: literature search, problem statement, research questions, method check and constructs | `surveyframe-start` |
 | Design and validate a questionnaire with sourced items | `surveyframe-design` |
 | Map an exported response file | `surveyframe-bridge` |
 | Run a declared analysis and save evidence | `surveyframe-analyse` |

@@ -115,6 +115,11 @@ rows[[length(rows) + 1L]] <- data.frame(run = length(rows) + 1L, label = "study 
                                         expected = 0L, exit = if (same) 0L else 1L,
                                         result = if (same) "PASS" else "FAIL")
 run("search_openalex blank query", 2L, "scripts/search_openalex.R", "", o("openalex-blank"))
+run("search_openalex unknown option", 2L, "scripts/search_openalex.R", "--sort", "airport", o("openalex-option"))
+if (requireNamespace("httr2", quietly = TRUE)) {
+  run("search_openalex dry run", 0L, "scripts/search_openalex.R", "--all-access", "--dry-run",
+      "airport service quality", o("openalex-dry"))
+}
 run("stage_literature missing file", 2L, "scripts/stage_literature.R",
     o("absent.tsv"), o("literature"))
 run("apply_crosswalk missing inputs", 2L, "skills/surveyframe-bridge/scripts/apply_crosswalk.R",

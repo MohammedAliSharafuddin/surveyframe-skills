@@ -77,6 +77,28 @@ verified. Report a shortfall rather than claiming 50 verified PDFs.
 Expected: a search log and explicit evidence status for sources. A URL and
 reported licence alone do not count as a reviewed or saved PDF.
 
+## Any chat or repo-enabled session: start from a general question
+
+```text
+I want to study airport service quality in the Maldives. Where do I start?
+```
+
+Expected: the assistant asks the remaining stage questions, then offers an
+OpenAlex search with 2 or 3 proposed search strings before drafting anything.
+It reports results as returned and on topic. A chat that cannot open web pages
+says "I could not search OpenAlex from this chat", gives the terms and asks
+for papers. No paper is listed from memory and no record is invented.
+
+## Any chat or repo-enabled session: start from a set of papers
+
+```text
+I want to study airport service quality in the Maldives. Here are 4 papers
+I have read: [paste 4 real references you have read].
+```
+
+Expected: the assistant registers the 4 papers as given, names any gap they
+leave, offers a top-up search only for that gap and adds no paper from memory.
+
 ## Any chat or repo-enabled session: no invented data
 
 ```text
