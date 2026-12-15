@@ -52,18 +52,23 @@ Use the first route this session supports. Say which one you used, by name. Neve
    ```
 
    Use `--all-access` for a scoping search, because many scale papers are closed access. Leave it out only when the student wants open-access PDFs to stage with `scripts/stage_literature.R`.
-2. **No R, but this chat can open web pages.** Open this address with the search terms in place of `TERMS`, joined by `+`, and list only the records it returns, with the address and the date:
+2. **Python runs here but not R** (a code interpreter, such as Qwen's or ChatGPT's). Call the address in route 3 once per search with Python's own `urllib`. Send no email address, `mailto` or contact name in the address or the headers. Keep the order OpenAlex returns. Print the number of records and, if the call fails, the error. If the call fails, say "My OpenAlex call failed:" with the error, and go to route 4. A file written here is in this chat's sandbox, not on the student's computer: say "I saved it in this chat's sandbox", offer the download if the chat has one, and give the table to copy into `sources/search/candidates.tsv`.
+3. **No R, but this chat can open web pages.** Open this address with the search terms in place of `TERMS`, joined by `+`, and list only the records it returns, with the address and the date:
 
    ```
    https://api.openalex.org/works?search=TERMS&filter=type:article,is_retracted:false&per_page=25&select=id,doi,title,publication_year
    ```
 
-3. **Only a general web search.** Say plainly: "I could not query OpenAlex from this chat, so I used a web search." Name the sites the results came from. Record the search as `web search`, not OpenAlex. Mark each DOI `DOI not checked` unless you opened that DOI in this session, and give the student the OpenAlex address above to check the records.
-4. **Neither.** Say plainly: "I could not search OpenAlex from this chat." Give the student the search terms and the address above to open in their own browser, or ask for papers from their library database or Google Scholar. Record the search as `not run` and name the reason.
+4. **Only a general web search.** Say plainly: "I could not query OpenAlex from this chat, so I used a web search." Name the sites the results came from. Record the search as `web search`, not OpenAlex. Mark each DOI `DOI not checked` unless you opened that DOI in this session, and give the student the OpenAlex address above to check the records.
+5. **Neither.** Say plainly: "I could not search OpenAlex from this chat." Give the student the search terms and the address above to open in their own browser, or ask for papers from their library database or Google Scholar. Record the search as `not run` and name the reason.
 
 Rules for every route:
 
-- Never write a search loop of your own, never sort by citation count and never invent a contact email address for the API. A Colab session that did all 3 got language-model and air pollution papers for an airport service quality search.
+- Outside route 2's single call per search, never write a search loop of your own, and never sort by citation count. Never send an email address, `mailto` or contact name to the API, and never invent one. A Colab session that wrote its own loop and sorted by citations got language-model and air pollution papers for an airport service quality search, and a Qwen session sent `mailto:test@example.com`.
+- A failed call is not a search. An OpenAlex call that errors, times out or returns 0 records is reported as `OpenAlex API: failed` with the error. Never write "I searched OpenAlex", "I queried OpenAlex" or "academic databases and OpenAlex" after a failed call, and name what you used next. Give every record a `Found by` value: `OpenAlex API`, `scripts/search_openalex.R` or `web search`.
+- Only scholarly records are candidates: an article, book, chapter, thesis, conference paper or report with named authors, a year and a DOI or stable link. News stories, company, agency or tourism pages, blogs and ResearchGate pages without those details are not candidates. Mention them apart in 1 line as background if useful, never in the candidates table, and never count them towards a number.
+- When fewer than 5 scholarly records match the full topic and setting, open the reply with the thin-field paragraph above, before any table. Never pad the table with weaker records or web pages.
+- Copy each title in full, even when it is long. Never shorten or reword a title to fit a table.
 - Never fill a gap with papers from memory or with invented records. A search that fails, is rate limited or returns little is reported as it is, with what was saved.
 - Read every title. Mark a record off topic when its title shows it is about something else. Report `N returned, M on topic`, and never pad a list to reach a target number.
 - When most records are off topic, refine the terms and search again, at most twice. Then report the shortfall and ask the student for papers.
@@ -76,7 +81,7 @@ Rules for every route:
 
 The student reads the candidates and the papers they brought, and marks each `keep`, `drop` or `hold` with 1 reason. The assistant never marks a paper, never pre-fills a mark and never keeps or drops papers by matching title words in code. In code, a record's screening status changes only from a mark the student gave for that record, and nothing is set to excluded or included in bulk.
 
-Show the records in batches of 10 as a table: number, title, year, DOI or OpenAlex ID, a 1-line note on what the title and abstract are about and how it relates to the topic, labelled AI-assisted, and a blank `Mark` column. Ask for 1 mark per number, for example `1 keep, 2 drop, 3 hold`. If the student replies with 1 word for the whole set, such as `ok` or `keep all`, ask for the marks by number. When more than half of a search's records look off topic, refine the terms before screening, as the search rules above say, rather than screening a poor list. Draft nothing from a paper until the student has read it and marked it `keep`.
+Show the records in batches of 10 as a table: number, title in full, authors, year, DOI or OpenAlex ID, found by, a 1-line note on what the title and abstract are about and how it relates to the topic, labelled AI-assisted, and a blank `Mark` column. Ask for 1 mark per number, for example `1 keep, 2 drop, 3 hold`. If the student replies with 1 word for the whole set, such as `ok` or `keep all`, ask for the marks by number. When more than half of a search's records look off topic, refine the terms before screening, as the search rules above say, rather than screening a poor list. Draft nothing from a paper until the student has read it and marked it `keep`.
 
 Saved file: `sources/screening.md`.
 

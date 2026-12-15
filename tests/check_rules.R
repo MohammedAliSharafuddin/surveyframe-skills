@@ -128,6 +128,33 @@ add("README gives Gemini raw links and a Colab setup cell",
     grepl("raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe-skills", readme, fixed = TRUE) &&
       grepl("colab_setup.py: run first, and again after every runtime reset", readme, fixed = TRUE))
 
+# Fixes from the 2026-12-15 Qwen rerun: a failed call is not a search, only
+# scholarly records are candidates, no padding, full titles, no contact email,
+# and "put my name" still asks for the name.
+for (f in c("skills/surveyframe-start/SKILL.md", "browser/surveyframe-browser/SKILL.md")) {
+  skill <- paste(read(f), collapse = "\n")
+  add(paste(f, "says a failed call is not a search"),
+      grepl("A call that failed is not a search", skill, fixed = TRUE) &&
+        grepl("My OpenAlex call failed", skill, fixed = TRUE) &&
+        grepl("Found by", skill, fixed = TRUE))
+  add(paste(f, "keeps web pages out of the candidates table and never pads"),
+      grepl("never go in a candidates table", skill, fixed = TRUE) &&
+        grepl("say the field is thin first", skill, fixed = TRUE))
+  add(paste(f, "asks for the name when told to put my name"),
+      grepl("put my name", skill, fixed = TRUE))
+  add(paste(f, "sends no mailto and names the sandbox"),
+      grepl("`mailto`", skill, fixed = TRUE) && grepl("this chat's sandbox", skill, fixed = TRUE))
+}
+add("first-steps.md has a Python route, a failed-call rule and full titles",
+    grepl("Python runs here but not R", first_steps, fixed = TRUE) &&
+      grepl("A failed call is not a search", first_steps, fixed = TRUE) &&
+      grepl("Only scholarly records are candidates", first_steps, fixed = TRUE) &&
+      grepl("Never shorten or reword a title", first_steps, fixed = TRUE) &&
+      grepl("title in full, authors, year, DOI or OpenAlex ID, found by", first_steps, fixed = TRUE))
+add("AGENTS.md says a failed call is not a search and asks for put my name",
+    any(grepl("A call that failed is not a search", agents, fixed = TRUE)) &&
+      any(grepl("put my name", agents, fixed = TRUE)))
+
 failed <- results$status == "FAIL"
 for (i in seq_len(nrow(results))) cat(sprintf("%-5s %s\n", results$status[i], results$check[i]))
 cat(sprintf("%d checks: %d PASS, %d FAIL.\n", nrow(results), sum(!failed), sum(failed)))
