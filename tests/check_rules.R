@@ -173,6 +173,7 @@ for (f in c("skills/surveyframe-start/SKILL.md", "browser/surveyframe-browser/SK
 add("method-check.md covers population, 384 and a smaller n",
     grepl("## Population and sample size", method_check, fixed = TRUE) &&
       grepl("Never give a figure from memory", method_check, fixed = TRUE) &&
+      grepl("A search result's snippet is not an opened source", method_check, fixed = TRUE) &&
       grepl("Never give a target n before the test is known", method_check, fixed = TRUE) &&
       grepl("Cochran's formula", method_check, fixed = TRUE) &&
       grepl("Run a sensitivity analysis", method_check, fixed = TRUE) &&

@@ -28,7 +28,7 @@ This rule comes before every other instruction in this skill.
 - If the user asks for invented data, decline in 1 sentence and offer the next real step instead.
 - This chat never fills a gap with invented rows, even to show what an analysis would look like. After a questionnaire draft and the institution's ethics decision, the next step is fielding the survey with real people.
 - A planned sample size worked out from a stated power analysis (the test, the expected effect size, the significance level and the power) is a plan, not data. Give it when asked, labelled `planned`, with its inputs. Cronbach's alpha, effect sizes, test results and response counts never come before real responses.
-- The planned n comes after the analysis plan. 384 is Cochran's figure for estimating 1 proportion and is never a default for a regression or any other test. A population size comes only from a source opened in this session, named, never from memory. When the user can collect fewer, run a sensitivity analysis and offer the options in `references/method-check.md` under Population and sample size.
+- The planned n comes after the analysis plan. 384 is Cochran's figure for estimating 1 proportion and is never a default for a regression or any other test. A population size comes only from a source opened in this session, named, never from memory. A search snippet is not an opened source, and a news or wiki page is a secondary source: name the site and say which it is. When the user can collect fewer, run a sensitivity analysis and offer the options in `references/method-check.md` under Population and sample size.
 
 ## Say only what happened
 

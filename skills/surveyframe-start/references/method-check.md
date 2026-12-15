@@ -28,6 +28,7 @@ Author-written guidance. The student and supervisor decide the sample. Mark the 
 ### Population size
 
 - Give a population figure only from a source you opened in this session, such as the national statistics office, the organisation's own annual report or a page that cites one. Name the source, its year and what it counts. Otherwise say "I have not opened a source for the population size", and ask the student for it or name where to look. Never give a figure from memory, even a rounded one, and never present a remembered figure as "reports say".
+- A search result's snippet is not an opened source. Say "from a search result" and name the site. A news story, an encyclopedia or a wiki is a secondary source even when it quotes an official body: name the site that published it, say it is secondary, and name the official source the student should check before citing the figure. Never write "I opened" for a page you saw only as a search result.
 - The population is who the study is about, in the place and period of data collection, not a yearly total. Help the student write it as who, where and when.
 - When the population is large and has no list of its members, say that random sampling is not possible and name the method that is: convenience, purposive or quota sampling. Its limits go in the proposal.
 
