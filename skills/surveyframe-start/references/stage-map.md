@@ -21,6 +21,8 @@ The 12 stages of a survey study in the surveyframe workflow. Show this map with 
 
 Mark these in the study status as pending until the student reports the decision: research questions (stage 3), method (stage 3), ethics (stage 4), scale choice (stage 5) and final instrument (stage 8).
 
+The next action is always the first pending stage or checkpoint in this order. Ethics (stage 4) comes before a pilot with participants (stage 7) and before collection opens (stage 9). While ethics is pending, never name fielding, piloting with people or collection as the next action.
+
 ## Example map in chat
 
 For a student with a general question and nothing else:

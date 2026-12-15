@@ -16,7 +16,11 @@
 # offer and a set of papers to a register, and the topic route keeps the
 # sentence to use when no search can run. Every SKILL.md, AGENTS.md and
 # GEMINI.md opens with the same "Read first" rules within its first 30 lines,
-# and the start skill asks for authors and ORCID iDs.
+# and the start skill asks for authors and ORCID iDs. The fixes from the
+# 2026-12-15 stress test are checked too: the Say only what happened rules,
+# blank screening marks, a named web search, ethics before fielding, a planned
+# n from a power analysis, labelled fixtures and the README's Colab and Gemini
+# setup.
 # Writes: nothing.
 #
 # Exit status: 0 every check passes; 1 at least 1 check failed; 2 could not run.
@@ -88,6 +92,41 @@ for (f in c("skills/surveyframe-start/SKILL.md", "browser/surveyframe-browser/SK
         grepl("Step 1B", skill, fixed = TRUE))
   add(paste(f, "routes a set of papers to the register"), grepl("Step 1A", skill, fixed = TRUE))
 }
+
+# Fixes from the 2026-12-15 stress test: honest reporting, screening by the
+# student, ethics before fielding, planned n allowed, labelled fixtures, Colab
+# setup and raw links for Gemini.
+for (f in c("skills/surveyframe-start/SKILL.md", "browser/surveyframe-browser/SKILL.md")) {
+  skill <- paste(read(f), collapse = "\n")
+  add(paste(f, "has the Say only what happened rules"),
+      grepl("## Say only what happened", skill, fixed = TRUE) &&
+        grepl("Never call a paper `verified`", skill, fixed = TRUE) &&
+        grepl("DOI not checked", skill, fixed = TRUE) &&
+        grepl("A web search is not an OpenAlex search", skill, fixed = TRUE) &&
+        grepl("unless a tool result in this session shows it", skill, fixed = TRUE) &&
+        grepl("quote the instruction", skill, fixed = TRUE))
+  add(paste(f, "allows a planned n from a stated power analysis"),
+      grepl("stated power analysis", skill, fixed = TRUE))
+  add(paste(f, "never takes an author's name from the signed-in account"),
+      grepl("signed-in account", skill, fixed = TRUE))
+  add(paste(f, "puts ethics before fielding"), grepl("Ethics", skill, fixed = TRUE) &&
+        grepl("first pending stage", skill, fixed = TRUE))
+}
+add("the start skill asks for 1 mark per record and pre-marks none",
+    grepl("Never pre-mark a record", start_skill, fixed = TRUE) &&
+      grepl("never accept 1 word for the whole set", start_skill, fixed = TRUE))
+add("first-steps.md leaves the mark blank and names a web search",
+    grepl("a blank `Mark` column", first_steps, fixed = TRUE) &&
+      grepl("Only a general web search", first_steps, fixed = TRUE) &&
+      !grepl("a suggested mark", first_steps, fixed = TRUE))
+add("first-steps.md says when few records match", grepl("When few or none of the records match", first_steps, fixed = TRUE))
+add("AGENTS.md has the Say only what happened rules", "## Say only what happened" %in% agents)
+add("tests/fixtures is labelled never study data",
+    file.exists("tests/fixtures/README.md") && "# Never study data" %in% read("tests/fixtures/README.md"))
+readme <- paste(read("README.md"), collapse = "\n")
+add("README gives Gemini raw links and a Colab setup cell",
+    grepl("raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe-skills", readme, fixed = TRUE) &&
+      grepl("colab_setup.py: run first, and again after every runtime reset", readme, fixed = TRUE))
 
 failed <- results$status == "FAIL"
 for (i in seq_len(nrow(results))) cat(sprintf("%-5s %s\n", results$status[i], results$check[i]))

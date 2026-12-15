@@ -72,7 +72,7 @@ The search fetches **metadata and candidate PDF links**. The full workflow also 
 ChatGPT, Gemini and Claude accept uploaded skills. Download [browser/surveyframe-browser.zip](browser/surveyframe-browser.zip):
 
 - ChatGPT: Plugins, then Skills, then Add, then Upload from your computer. Upload the zip.
-- Gemini: Customize, then Skills, then Create, then Upload. Gemini takes no zip, so unzip it, upload `SKILL.md` and add the 10 files in `references/` at the next step. Start each request with `@surveyframe-browser`, because Gemini did not pick the skill on its own in testing.
+- Gemini: Customize, then Skills, then Create, then Upload. Gemini takes no zip, so unzip it, upload `SKILL.md` and add the 10 files in `references/` at the next step. Start each request with `@surveyframe-browser`, because Gemini did not pick the skill on its own in testing. Without uploading, give Gemini the raw links in [Use in Gemini or Qwen without uploading](#use-in-gemini-or-qwen-without-uploading).
 - Claude: upload the zip in its skill settings.
 - Qwen Chat takes no skills or zip files. Attach `SKILL.md` and the references a request needs, and start with "Follow the attached SKILL.md for this request."
 
@@ -80,16 +80,34 @@ The skill reviews questionnaires, checks item sources, inspects exports, propose
 
 ## Use in Google Colab
 
-Colab deletes its local disk when the runtime resets, so keep the study in Google Drive. In a Python cell:
+Colab deletes its local disk when the runtime resets or a new runtime starts. That loses the cloned skills, the installed R packages and every file outside Google Drive, so keep the study in Drive and run this 1 setup cell first, and again after every reset. Change `STUDY` to your study folder.
 
 ```python
-# colab_setup.py: mount Drive and fetch the skills
+# colab_setup.py: run first, and again after every runtime reset
+import os, shutil, subprocess
 from google.colab import drive
-drive.mount('/content/drive')
-!git clone https://github.com/MohammedAliSharafuddin/surveyframe-skills.git /content/surveyframe-skills
-!apt-get install -y -q r-base libcurl4-openssl-dev libssl-dev
-!Rscript -e "install.packages(c('surveyframe', 'httr2'), repos = 'https://cloud.r-project.org')"
-!cd /content/surveyframe-skills && Rscript scripts/doctor.R --check
+
+STUDY = "/content/drive/MyDrive/surveyframe/my-study"  # your study folder in Google Drive
+SKILLS = "/content/surveyframe-skills"
+
+def run(cmd, check=True):
+    print("$", cmd)
+    return subprocess.run(cmd, shell=True, check=check).returncode
+
+drive.mount("/content/drive")
+if not os.path.isdir(SKILLS):
+    run(f"git clone https://github.com/MohammedAliSharafuddin/surveyframe-skills.git {SKILLS}")
+if shutil.which("Rscript") is None:
+    run("apt-get install -y -q r-base libcurl4-openssl-dev libssl-dev")
+run("Rscript -e \"for (p in c('httr2', 'surveyframe')) if (!requireNamespace(p, quietly = TRUE)) "
+    "install.packages(p, repos = 'https://cloud.r-project.org')\"")
+run(f"cd {SKILLS} && Rscript scripts/doctor.R --check", check=False)
+if os.path.isdir(os.path.join(STUDY, "sources")):
+    print("Ready. Study folder:", STUDY)
+else:
+    print("No sources/ folder in", STUDY, "yet. For a new study, create it with:")
+    print(f"  Rscript {SKILLS}/skills/surveyframe-start/scripts/new_study.R {STUDY}")
+    print("For an existing study, check that STUDY points to its folder in Drive.")
 ```
 
 Then start Gemini with this prompt:
@@ -98,10 +116,27 @@ Then start Gemini with this prompt:
 Read /content/surveyframe-skills/GEMINI.md and the whole of
 skills/surveyframe-start/SKILL.md before doing anything, and follow them.
 Keep my study folder under /content/drive/MyDrive/surveyframe/.
+If a file, folder or package is missing, ask me to run the setup cell
+again before trying anything else.
 I want to study [your topic].
 ```
 
-`new_study.R` refuses a Colab study folder outside Drive, and the skills save every search, draft, `.sframe` file and report inside that folder.
+`new_study.R` refuses a Colab study folder outside Drive, and the skills save every search, draft, `.sframe` file and report inside that folder. The files in `tests/fixtures/` are made-up test files for this repository and are never study data.
+
+## Use in Gemini or Qwen without uploading
+
+Gemini web chat cannot open `github.com` file pages, but it can read `raw.githubusercontent.com` links. Paste the raw links, not the GitHub page links:
+
+```text
+Read these files in full and follow the first one step by step:
+https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe-skills/main/skills/surveyframe-start/SKILL.md
+https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe-skills/main/skills/surveyframe-start/references/first-steps.md
+https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe-skills/main/skills/surveyframe-start/references/stage-map.md
+https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe-skills/main/skills/surveyframe-start/references/method-check.md
+I want to study [your topic].
+```
+
+If the chat says it could not open a link, attach the files instead. Check that it names the search tool it used and writes `DOI not checked` for any DOI it did not open.
 
 ## 4. Continue in Surveyframe
 
@@ -212,7 +247,7 @@ One request should not silently chain all 5 skills. Each skill says where to sto
 
 ## Test fixtures
 
-The repository's own tests use small made-up export files in `tests/fixtures/bridge/`. Their source and licence are recorded in [tests/fixtures/bridge/README.md](tests/fixtures/bridge/README.md). They are not study data, the installed skills do not ship them and no skill offers them to a researcher. Output from a dataset bundled with surveyframe is labelled demonstration output and never stands in for a study's results.
+The repository's own tests use small made-up export files in `tests/fixtures/bridge/`, named `*_synthetic.csv`. **They are never study data.** Their source and licence are recorded in [tests/fixtures/bridge/README.md](tests/fixtures/bridge/README.md). They are not study data, the installed skills do not ship them and no skill offers them to a researcher. Output from a dataset bundled with surveyframe is labelled demonstration output and never stands in for a study's results.
 
 ## For maintainers: tests
 
