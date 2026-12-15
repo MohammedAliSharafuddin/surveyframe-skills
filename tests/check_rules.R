@@ -20,7 +20,7 @@
 # 2026-12-15 stress test are checked too: the Say only what happened rules,
 # blank screening marks, a named web search, ethics before fielding, a planned
 # n from a power analysis, labelled fixtures and the README's Colab and Gemini
-# setup.
+# setup, and the population and sample size rules in the method check.
 # Writes: nothing.
 #
 # Exit status: 0 every check passes; 1 at least 1 check failed; 2 could not run.
@@ -154,6 +154,33 @@ add("first-steps.md has a Python route, a failed-call rule and full titles",
 add("AGENTS.md says a failed call is not a search and asks for put my name",
     any(grepl("A call that failed is not a search", agents, fixed = TRUE)) &&
       any(grepl("put my name", agents, fixed = TRUE)))
+
+# Population and sample size, from the 2026-12-15 sample size test: a
+# population figure only from an opened source, the planned n after the
+# analysis plan, 384 explained, a sensitivity analysis for a smaller n, and
+# cut titles named as cut.
+method_check <- paste(read("skills/surveyframe-start/references/method-check.md"), collapse = "\n")
+for (f in c("skills/surveyframe-start/SKILL.md", "browser/surveyframe-browser/SKILL.md")) {
+  skill <- paste(read(f), collapse = "\n")
+  add(paste(f, "sets the planned n after the analysis plan and explains 384"),
+      grepl("The planned n comes after the analysis plan", skill, fixed = TRUE) &&
+        grepl("384 is Cochran's figure", skill, fixed = TRUE))
+  add(paste(f, "takes a population size only from an opened source"),
+      grepl("A population size comes only from a source opened in this session", skill, fixed = TRUE))
+  add(paste(f, "names a cut title as cut"),
+      grepl("title cut in search result", skill, fixed = TRUE))
+}
+add("method-check.md covers population, 384 and a smaller n",
+    grepl("## Population and sample size", method_check, fixed = TRUE) &&
+      grepl("Never give a figure from memory", method_check, fixed = TRUE) &&
+      grepl("Never give a target n before the test is known", method_check, fixed = TRUE) &&
+      grepl("Cochran's formula", method_check, fixed = TRUE) &&
+      grepl("Run a sensitivity analysis", method_check, fixed = TRUE) &&
+      grepl("exploratory or a pilot", method_check, fixed = TRUE) &&
+      grepl("State the limitation", method_check, fixed = TRUE))
+add("AGENTS.md covers population, planned n and cut titles",
+    any(grepl("384 is Cochran's figure", agents, fixed = TRUE)) &&
+      any(grepl("title cut in search result", agents, fixed = TRUE)))
 
 failed <- results$status == "FAIL"
 for (i in seq_len(nrow(results))) cat(sprintf("%-5s %s\n", results$status[i], results$check[i]))
