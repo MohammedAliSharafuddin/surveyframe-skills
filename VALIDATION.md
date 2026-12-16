@@ -8,6 +8,8 @@ Environment: R 4.6.0, surveyframe 0.4.3, Quarto 1.8.24, lavaan 0.7.3, psych 2.6.
 
 The validation used `RUN_DIR=$(mktemp -d /tmp/surveyframe-validation-XXXXXX)`.
 
+The 6 export files named below moved from `skills/surveyframe-bridge/examples/` to `tests/fixtures/bridge/` on 2026-12-14. The commands are kept as they ran.
+
 | Command | Result |
 |---|---|
 | `systemd-run --user --scope -p MemoryMax=2500M Rscript scripts/doctor.R --check` | PASS. All 6 checks were OK and the script reported ready. |
@@ -148,3 +150,25 @@ Other checks in the same work:
 - The public-source step of `.github/workflows/check.yml` passed a clean release snapshot and failed both negative controls. The workflow has not yet run on GitHub.
 
 These checks show that the scripts and skills behave as documented on this machine. Real platform exports, Claude Desktop rows 7 and 8, browser chat and Cowork remain open.
+
+## Real-data rule and R 4.3 run, 2026-12-14
+
+Run in a cloud Linux container with R 4.3.3 (Ubuntu 24.04 build), surveyframe 0.4.3 built from its GitHub source, Quarto 1.8.25, lavaan 0.6.17, psych 2.4.1 and haven 2.5.4. CRAN and Posit Package Manager were not reachable, so packages came from the Ubuntu archive and the github.com/cran source mirror.
+
+Two Google Colab sessions with Gemini were reviewed before the change. In both, the assistant cloned this repository, ran the maintainer build scripts and never opened a `SKILL.md`. In the first, it hand-built a mock instrument, wrote its own HTML in place of `export_survey()`, generated 50 mock responses and reported their distribution as a successful end-to-end run. In the second, a rate-limited OpenAlex search was replaced by 50 invented records with made-up OpenAlex IDs, labelled a "High-Fidelity Fallback".
+
+The second session also shows why its literature looked inaccurate. OpenAlex was reachable from Colab, and later requests returned real records. The assistant never ran `scripts/search_openalex.R`. It wrote its own Python search loop, sorted the results by citation count, used a made-up contact email address and kept paging to reach 50 records. Its airport service quality search returned "Language Models are Few-Shot Learners", "GPT-4 Technical Report" and air pollution papers at the top, and a later version returned crowdfunding and private equity papers. Its rapid paging also drew repeated rate limits (HTTP 429). The start skill now offers a search first when a study begins from a general question, registers papers the researcher brings, keeps OpenAlex relevance order, asks for an on-topic count and says "I could not search OpenAlex from this chat" when no search can run. The live OpenAlex API was not reachable from the test container, so the search script was checked with `--dry-run` only.
+
+A later first-time-user run in Colab with Gemini found the skills and ran `search_openalex.R --all-access`, which saved 50 of about 1,400 matches. Gemini then kept 2 records by matching title words in code, offered to draft items from a paper nobody had read, read only the first 30 lines of the start skill, never opened `GEMINI.md`, never asked for authors or ORCID iDs and left the study on Colab's temporary disk. Every `SKILL.md`, `AGENTS.md` and `GEMINI.md` now opens with the same 6 "Read first" rules. The start skill asks 4 questions, including authors, the student marks each paper from a suggested mark and reason, and `new_study.R` refuses a Colab study folder outside Google Drive.
+
+| Command | Exit | Result |
+|---|---|---|
+| `Rscript tests/check_rules.R` | 0 | PASS. 32 checks, including the Read first rules in the first 30 lines of every `SKILL.md`, `AGENTS.md` and `GEMINI.md`, and the authors question. Earlier checks: each of the 6 `SKILL.md` files carries the Real data only section and its 4 shared rules, `GEMINI.md` matches `AGENTS.md`, the README opens with the rule, the status templates match, `skills/` ships no data files, and the start and browser skills route a general question to an OpenAlex offer and a set of papers to a register. |
+| `Rscript tests/smoke.R --html` | 0 | PASS. 51 runs, 51 PASS, including `search_openalex.R --dry-run`, an unknown option and `new_study.R` refusing a Colab folder outside Drive. Before the hashing fallback, the manifest and browser skill checks exited 2 on R 4.3.3. |
+| `Rscript --vanilla tests/free_workflow.R` | 0 | PASS. Before the hashing fallback, it stopped at the manifest check on R 4.3.3. |
+| `Rscript tests/cases/run_cases.R` | 0 | PASS. 27 fields, 27 PASS. |
+| `Rscript tests/check_names.R` | 0 | PASS. 303 name uses, 214 current, 89 allowed by the allowlist. |
+| `Rscript scripts/doctor.R --check` | 0 | Ready. The manifest line now appears on R older than 4.5.0. |
+| `Rscript scripts/build_browser_skill.R --check` | 0 | The rebuilt zip matches its 11 sources. The zip on `main` also matched its sources before the change. |
+| `claude plugin validate .` | 0 | Plugin and marketplace manifests pass. 1 directory warning: no plugin icon. |
+

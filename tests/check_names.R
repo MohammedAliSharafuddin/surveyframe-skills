@@ -1,4 +1,4 @@
-# check_names.R: checks that every surveyframe function named in the skill
+# tests/check_names.R: checks that every surveyframe function named in the skill
 # pack exists in the installed package and is not superseded, and reports the
 # package counts that the documentation quotes.
 #

@@ -5,9 +5,28 @@ description: Use when someone says "analyse my survey", "alpha is low", "which i
 
 # Analyse validated survey responses
 
+## Read first
+
+- Read this whole file before acting, and follow it step by step.
+- Real data only. Never simulate, mock or invent responses, datasets, results, papers, OpenAlex records, scales or items.
+- With no real responses, stop after the questionnaire and the analysis plan.
+- The researcher decides. They mark each paper, approve each draft and choose each option. You suggest, with a 1-line reason.
+- In Google Colab, keep the whole study folder in Google Drive and say where it is saved.
+- Do 1 step per reply and stop where the skill says.
+
 Run the analysis already declared in a validated surveyframe instrument and save an auditable evidence bundle. Choose no test from observed results.
 
 If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and add evidence paths and unresolved issues after the task.
+
+## Real data only
+
+This rule comes before every other instruction in this skill.
+
+- Never generate, simulate, mock or fabricate survey responses, respondents, datasets, results or evidence files, in any language or tool. Never write code that does so, even for a "test", a "demo", an "end-to-end run" or a fallback when a step fails.
+- When a study has no real responses yet, stop after the questionnaire and the analysis plan. Say that real responses are needed, and name the next real step: field the survey, then bring back the export.
+- Never invent papers, authors, DOIs, OpenAlex IDs, scales or items, including as a fallback when a search fails or is rate limited. Save what the search returned and report the shortfall.
+- If the user asks for invented data, decline in 1 sentence and offer the next real step instead.
+- Run only on real responses the researcher supplies. Without a responses file, stop at step 3 of the contract. The `--demo NAME` route of `run_plan.R` runs a dataset bundled with surveyframe. Use it only when the researcher explicitly asks to see how the package works. Save its output outside the study's `evidence/` folder, label it demonstration output and never describe it as the study's results.
 
 ## Match the request
 
@@ -18,6 +37,7 @@ If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed d
 | "Which items load?" | Check `sframe_efa_readiness_results()`, then estimate a solution only if appropriate | Readiness supports the next step, or the limitation is recorded |
 | "Check validity" | Use the declared confirmatory model and `sframe_validity_results()` with documented loadings and scores. If the plan declares only exploratory factor analysis, save the exploratory diagnostics and record that no confirmatory model is declared | The validity evidence and its inputs are saved, or the missing model is recorded. Claim no confirmatory validity without a declared model |
 | "Export labelled data" or "export for SPSS or Stata" | Use `export_responses()` with the validated responses and instrument | The exported file and format are recorded |
+| "Simulate responses", "generate test data" or "run it without data" | Apply Real data only. Say that real responses are needed and name the bridge route for bringing in an export | The user has the next real step. Nothing is generated |
 | "I don't code" | Run `surveyframe::launch_studio()` and guide the user to load the study, open Analyse, review the checks and run the declared plan | SurveyStudio saves the results and the user knows where the files are |
 
 ## Contract
@@ -56,6 +76,7 @@ A row marked Anticipated is a likely failure that no surveyframe record document
 
 | Symptom | Cause | Fix | Source |
 |---|---|---|---|
+| The assistant builds a mock questionnaire, simulates responses and reports their distribution | The session read no SKILL.md and filled the gap after design with invented data | Apply Real data only: stop after the questionnaire and plan, and ask for real responses | Gemini in Google Colab, 2026-12-14 |
 | Reliability is unexpectedly low or negative | A reverse-keyed item was not declared, or values were reversed twice | Compare source key, scale definition and coding. Correct only a confirmed error and rerun | Anticipated |
 | A Likert item is rejected or omitted | Text labels do not match the declared ordered values | Return to the approved bridge value map and rerun validation | Anticipated |
 | Missingness is implausibly low | A sentinel such as `99` is treated as a valid score | Verify documentation, convert documented sentinels in the bridge and rerun from raw data | surveyframe 0.4.3 NEWS: a scored `99` code dropped alpha from .78 to .04 |

@@ -1,16 +1,16 @@
 # Surveyframe Skills
 
-If you have only a topic, start with `surveyframe-start`. It asks 3 questions, shows where you are among the 12 stages of a survey study and does the next step with you, from the problem statement to the constructs you will measure.
+**Real data only.** These skills never generate, simulate or fabricate survey responses, datasets or literature records. When a study has no real responses yet, the work stops after the questionnaire and the analysis plan. AI assistants working in this repository read [AGENTS.md](AGENTS.md) first.
+
+If you have only a topic, start with `surveyframe-start`. It asks 4 questions, including the authors and their ORCID iDs, shows where you are among the 12 stages of a survey study and does the next step with you, from the first literature search to the constructs you will measure. You can start with a set of papers you have read, which is the stronger start, or with a general question such as "I want to study airport service quality in the Maldives". From a general question the skill first offers to search OpenAlex, and it says so plainly when it cannot search.
 
 Start with **a questionnaire review**, **a survey export check** or **a literature search**. The first two prompts work with files you attach to browser chat. Use R and Surveyframe when you want to validate an actual `.sframe`, run the declared analysis or render a report from saved evidence.
 
 **Quick links:** [LLM test prompts](TEST_PROMPTS.md) · [Study status template](STUDY_STATUS.md)
 
-To test the pack locally, run these from the repo root: `Rscript tests/smoke.R` runs every script on bundled demos and synthetic exports, `Rscript tests/cases/run_cases.R` scores the 5 [validation cases](tests/cases/README.md) and `Rscript --vanilla tests/free_workflow.R` runs the synthetic study end to end.
-
 ## 1. Review a questionnaire in ChatGPT, Claude or Qwen
 
-Copy and paste the whole block. It includes a synthetic example, so you can try it without uploading anything. Prompts 1 and 2 were tried in a Codex CLI simulation. Tests in ChatGPT, Claude and Qwen web chat are in progress.
+Copy and paste the whole block. It includes a fictional example questionnaire, so you can try the review without uploading anything. Prompts 1 and 2 were tried in Codex CLI. Tests in ChatGPT, Claude and Qwen web chat are in progress.
 
 ```text
 Review my questionnaire using only the evidence below. Report the construct,
@@ -20,7 +20,7 @@ is unknown, say “researcher-supplied wording, origin unverified”. Do not edi
 the questionnaire or supply substitute items under a published scale name.
 End with a short study status I can save.
 
-Synthetic example:
+Fictional example questionnaire:
 Purpose: measure satisfaction with library room booking.
 Q1: How satisfied are you with the booking process? Options: 1 to 5.
 The supplied source says “we administered the Example Booking Satisfaction
@@ -31,19 +31,17 @@ The expected result is **Source incomplete**. The example scale is fictional. St
 
 ## 2. Check a survey export in browser chat
 
-Download and attach [the synthetic CSV](skills/surveyframe-bridge/examples/google_forms_synthetic.csv), then paste this prompt. In a repo-enabled Qwen session, it can read that file directly.
+Export your responses from the survey platform, remove names, email addresses and other identifiers, then attach the de-identified CSV and paste this prompt.
 
 ```text
-Check the attached Google Forms CSV, or read
-skills/surveyframe-bridge/examples/google_forms_synthetic.csv if this
-repository is open in your workspace. Parse the actual CSV. Report row and
-column counts, missing cells and exact duplicate rows. Check that the quoted
-comma in the services column stays within one field. Propose mappings only,
+Check the attached survey export. Parse the actual CSV. Report row and
+column counts, missing cells and exact duplicate rows. Propose mappings only,
 flag uncertainty and leave the input unchanged. If you cannot read the file,
-say so. End with a short study status I can save.
+say so. Never create, simulate or extend response data. End with a short
+study status I can save.
 ```
 
-The example has **2 rows, 4 columns, no missing cells and no exact duplicate rows**. Use synthetic or authorised de-identified data in web chat.
+Use only real, de-identified exports you are authorised to share. If you have not collected responses yet, stop after the questionnaire: there is nothing to check until real responses arrive.
 
 ## 3. Begin a literature search
 
@@ -65,7 +63,7 @@ For a reproducible metadata search in an R session with `httr2` and internet acc
 Rscript scripts/search_openalex.R "university library study room booking student satisfaction" literature/openalex-first 50
 ```
 
-Use a new output directory for each query. The command saves unreviewed results to `candidates.tsv` and the query, date and counts to `search.tsv`. It selects open-access articles and exposes reported PDF locations and licences for screening. You can set `OPENALEX_API_KEY` in the local environment for your own request budget. Keep the key out of chat, commands you share and version control. [OpenAlex authentication](https://help.openalex.org/api/authentication/)
+Use a new output directory for each query. The command saves unreviewed results to `candidates.tsv` and the query, date and counts to `search.tsv`, in OpenAlex relevance order. By default it selects open-access articles and exposes reported PDF locations and licences for screening. Add `--all-access` to keep closed-access articles too, which a search for published scales usually needs. `--dry-run` prints the request address without searching. Read every title before using a result, because a loose search returns off-topic papers. You can set `OPENALEX_API_KEY` in the local environment for your own request budget. Keep the key out of chat, commands you share and version control. [OpenAlex authentication](https://help.openalex.org/api/authentication/)
 
 The search fetches **metadata and candidate PDF links**. The full workflow also needs relevance screening, licence verification for each PDF copy and saved downloads. Screening, licence checks and downloads stay with the researcher. See the [browser starter](BROWSER_START.md) and [test results](VALIDATION.md).
 
@@ -74,17 +72,77 @@ The search fetches **metadata and candidate PDF links**. The full workflow also 
 ChatGPT, Gemini and Claude accept uploaded skills. Download [browser/surveyframe-browser.zip](browser/surveyframe-browser.zip):
 
 - ChatGPT: Plugins, then Skills, then Add, then Upload from your computer. Upload the zip.
-- Gemini: Customize, then Skills, then Create, then Upload. Gemini takes no zip, so unzip it, upload `SKILL.md` and add the 10 files in `references/` at the next step. Start each request with `@surveyframe-browser`, because Gemini did not pick the skill on its own in testing.
+- Gemini: Customize, then Skills, then Create, then Upload. Gemini takes no zip, so unzip it, upload `SKILL.md` and add the 10 files in `references/` at the next step. Start each request with `@surveyframe-browser`, because Gemini did not pick the skill on its own in testing. Without uploading, give Gemini the raw links in [Use in Gemini or Qwen without uploading](#use-in-gemini-or-qwen-without-uploading).
 - Claude: upload the zip in its skill settings.
 - Qwen Chat takes no skills or zip files. Attach `SKILL.md` and the references a request needs, and start with "Follow the attached SKILL.md for this request."
 
-The skill reviews questionnaires, checks item sources, inspects exports, proposes column crosswalks and checks a draft's numbers against results files you upload. It computes no statistic. Steps that need the surveyframe R package end with a hand-off to SurveyStudio or to an AI tool that runs R. Tested on 2026-12-10 with synthetic files. In Gemini with `@surveyframe-browser`, the drafting intake, crosswalk, number check and hand-off passed, and the questionnaire review missed the Source incomplete label. In Qwen Chat with attached files, the review, number check and hand-off passed. Tests in ChatGPT and Claude are in progress.
+The skill reviews questionnaires, checks item sources, inspects exports, proposes column crosswalks and checks a draft's numbers against results files you upload. It computes no statistic. Steps that need the surveyframe R package end with a hand-off to SurveyStudio or to an AI tool that runs R. Tested on 2026-12-10 with made-up test files. In Gemini with `@surveyframe-browser`, the drafting intake, crosswalk, number check and hand-off passed, and the questionnaire review missed the Source incomplete label. In Qwen Chat with attached files, the review, number check and hand-off passed. Tests in ChatGPT and Claude are in progress.
+
+## Use in Google Colab
+
+Colab deletes its local disk when the runtime resets or a new runtime starts. That loses the cloned skills, the installed R packages and every file outside Google Drive, so keep the study in Drive and run this 1 setup cell first, and again after every reset. Change `STUDY` to your study folder.
+
+```python
+# colab_setup.py: run first, and again after every runtime reset
+import os, shutil, subprocess
+from google.colab import drive
+
+STUDY = "/content/drive/MyDrive/surveyframe/my-study"  # your study folder in Google Drive
+SKILLS = "/content/surveyframe-skills"
+
+def run(cmd, check=True):
+    print("$", cmd)
+    return subprocess.run(cmd, shell=True, check=check).returncode
+
+drive.mount("/content/drive")
+if not os.path.isdir(SKILLS):
+    run(f"git clone https://github.com/MohammedAliSharafuddin/surveyframe-skills.git {SKILLS}")
+if shutil.which("Rscript") is None:
+    run("apt-get install -y -q r-base libcurl4-openssl-dev libssl-dev")
+run("Rscript -e \"for (p in c('httr2', 'surveyframe')) if (!requireNamespace(p, quietly = TRUE)) "
+    "install.packages(p, repos = 'https://cloud.r-project.org')\"")
+run(f"cd {SKILLS} && Rscript scripts/doctor.R --check", check=False)
+if os.path.isdir(os.path.join(STUDY, "sources")):
+    print("Ready. Study folder:", STUDY)
+else:
+    print("No sources/ folder in", STUDY, "yet. For a new study, create it with:")
+    print(f"  Rscript {SKILLS}/skills/surveyframe-start/scripts/new_study.R {STUDY}")
+    print("For an existing study, check that STUDY points to its folder in Drive.")
+```
+
+Then start Gemini with this prompt:
+
+```text
+Read /content/surveyframe-skills/GEMINI.md and the whole of
+skills/surveyframe-start/SKILL.md before doing anything, and follow them.
+Keep my study folder under /content/drive/MyDrive/surveyframe/.
+If a file, folder or package is missing, ask me to run the setup cell
+again before trying anything else.
+I want to study [your topic].
+```
+
+`new_study.R` refuses a Colab study folder outside Drive, and the skills save every search, draft, `.sframe` file and report inside that folder. The files in `tests/fixtures/` are made-up test files for this repository and are never study data.
+
+## Use in Gemini or Qwen without uploading
+
+Gemini web chat cannot open `github.com` file pages, but it can read `raw.githubusercontent.com` links. Paste the raw links, not the GitHub page links:
+
+```text
+Read these files in full and follow the first one step by step:
+https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe-skills/main/skills/surveyframe-start/SKILL.md
+https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe-skills/main/skills/surveyframe-start/references/first-steps.md
+https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe-skills/main/skills/surveyframe-start/references/stage-map.md
+https://raw.githubusercontent.com/MohammedAliSharafuddin/surveyframe-skills/main/skills/surveyframe-start/references/method-check.md
+I want to study [your topic].
+```
+
+If the chat says it could not open a link, attach the files instead. Check that it names the search tool it used and writes `DOI not checked` for any DOI it did not open.
 
 ## 4. Continue in Surveyframe
 
 | Task | Skill |
 |---|---|
-| Start from a topic: problem statement, research questions, method check and constructs | `surveyframe-start` |
+| Start from a general question or a set of papers: literature search, problem statement, research questions, method check and constructs | `surveyframe-start` |
 | Design and validate a questionnaire with sourced items | `surveyframe-design` |
 | Map an exported response file | `surveyframe-bridge` |
 | Run a declared analysis and save evidence | `surveyframe-analyse` |
@@ -96,7 +154,8 @@ Copy this prompt into a repo-enabled coding session once the skills are installe
 Find scripts/doctor.R in the surveyframe-skills plugin or a clone of its
 repository, run it with --check and tell me what is missing. Ask before
 installing anything. Use only the Surveyframe skill that matches my current
-task. Keep raw data unchanged and save results under evidence/. I prefer
+task. Keep raw data unchanged and save results under evidence/. Never
+generate or simulate data, and stop when a step needs real responses. I prefer
 SurveyStudio if I can do this without writing R. My task is: [replace this line].
 ```
 
@@ -170,7 +229,8 @@ surveyframe::launch_studio()
 Use the surveyframe skill that matches only my current request. First find
 scripts/doctor.R in the surveyframe-skills plugin or a clone of its
 repository, run it with --check and tell me what is missing. Do not install
-anything without my explicit yes. Keep raw data unchanged. Save every result
+anything without my explicit yes. Keep raw data unchanged. Never generate,
+simulate or fabricate responses or literature records. Save every result
 under evidence/, and do not quote a statistic that is not in saved evidence.
 Stop for my approval wherever the skill requires it.
 ```
@@ -185,15 +245,19 @@ Stop for my approval wherever the skill requires it.
 
 One request should not silently chain all 5 skills. Each skill says where to stop and which evidence the next skill needs.
 
-## Example data
+## Test fixtures
 
-The bridge examples are author-written synthetic format mimics. They contain no participant data. Their source and licence are recorded in `skills/surveyframe-bridge/references/example-data-sources.md`. Bundled surveyframe demonstrations must also be labelled as demonstration data in outputs.
+The repository's own tests use small made-up export files in `tests/fixtures/bridge/`, named `*_synthetic.csv`. **They are never study data.** Their source and licence are recorded in [tests/fixtures/bridge/README.md](tests/fixtures/bridge/README.md). They are not study data, the installed skills do not ship them and no skill offers them to a researcher. Output from a dataset bundled with surveyframe is labelled demonstration output and never stands in for a study's results.
+
+## For maintainers: tests
+
+Run these from the repo root. `Rscript tests/smoke.R` runs every script on bundled demos and the test fixtures. `Rscript tests/check_rules.R` checks that every skill carries the real-data rule. `Rscript tests/cases/run_cases.R` scores the 5 [validation cases](tests/cases/README.md). `Rscript --vanilla tests/free_workflow.R` runs the acceptance test from a frozen instrument to a report. These tests are for this repository. A study never runs them.
 
 ## Limits
 
 - The researcher approves item wording, column crosswalks, exclusions, amendments, interpretations and the final report.
 - The skills do not establish permission to reuse a scale, ethics approval, sampling quality, content validity or causal identification.
-- Export layouts vary. A synthetic example is not proof that a real export will map correctly.
+- Export layouts vary. A test fixture is not proof that a real export will map correctly.
 - A number-provenance pass does not prove that a sentence gives the number the correct meaning.
 - APA style and accessibility need visual and substantive review after rendering.
 - The declared analysis plan is not called a pre-registration.

@@ -1,4 +1,4 @@
-# check_numbers.R: checks that every number in a draft appears in the saved
+# skills/surveyframe-report/scripts/check_numbers.R: checks that every number in a draft appears in the saved
 # evidence, and that every saved APA sentence appears in the draft unchanged.
 #
 # Usage:

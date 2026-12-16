@@ -5,9 +5,28 @@ description: Use when someone says "write the results section", "make an APA 7 t
 
 # Report saved surveyframe evidence
 
+## Read first
+
+- Read this whole file before acting, and follow it step by step.
+- Real data only. Never simulate, mock or invent responses, datasets, results, papers, OpenAlex records, scales or items.
+- With no real responses, stop after the questionnaire and the analysis plan.
+- The researcher decides. They mark each paper, approve each draft and choose each option. You suggest, with a 1-line reason.
+- In Google Colab, keep the whole study folder in Google Drive and say where it is saved.
+- Do 1 step per reply and stop where the skill says.
+
 Use this skill to turn a completed analysis evidence directory into an APA 7 aligned Quarto report. If Quarto is unavailable, produce a plain Markdown fallback with the same findings.
 
 If the study folder contains `STUDY_STATUS.md`, read it first. Reuse confirmed decisions and add evidence paths and unresolved issues after the task.
+
+## Real data only
+
+This rule comes before every other instruction in this skill.
+
+- Never generate, simulate, mock or fabricate survey responses, respondents, datasets, results or evidence files, in any language or tool. Never write code that does so, even for a "test", a "demo", an "end-to-end run" or a fallback when a step fails.
+- When a study has no real responses yet, stop after the questionnaire and the analysis plan. Say that real responses are needed, and name the next real step: field the survey, then bring back the export.
+- Never invent papers, authors, DOIs, OpenAlex IDs, scales or items, including as a fallback when a search fails or is rate limited. Save what the search returned and report the shortfall.
+- If the user asks for invented data, decline in 1 sentence and offer the next real step instead.
+- Report only from an evidence run made on the study's real responses. Never render a report from demonstration output or invented evidence as the study's report.
 
 ## Match the request
 

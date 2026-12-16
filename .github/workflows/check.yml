@@ -1,6 +1,6 @@
-# Checks the skill pack on 3 operating systems: doctor, smoke test and, on
-# Ubuntu, the synthetic free workflow and a public-source check.
-# Written and checked locally. It runs once the owner pushes.
+# Checks the skill pack on 3 operating systems: the real-data rule, doctor,
+# smoke test and, on Ubuntu, the free workflow acceptance test, the validation
+# cases and a public-source check.
 name: check
 
 on:
@@ -50,11 +50,13 @@ jobs:
         run: |
           install.packages(c("surveyframe", "lavaan", "psych", "haven", "httr2"))
           stopifnot(utils::packageVersion("surveyframe") >= "0.4.3")
+      - name: Real-data rule
+        run: Rscript tests/check_rules.R
       - name: Doctor
         run: Rscript scripts/doctor.R --check
       - name: Smoke test
         run: Rscript tests/smoke.R --html --output smoke-output
-      - name: Synthetic free workflow
+      - name: Free workflow acceptance test
         if: runner.os == 'Linux'
         run: Rscript --vanilla tests/free_workflow.R
       - name: Validation cases

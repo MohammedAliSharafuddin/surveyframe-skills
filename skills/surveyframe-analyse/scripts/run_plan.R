@@ -1,4 +1,4 @@
-# run_plan.R: runs the analysis plan declared in a surveyframe instrument and
+# skills/surveyframe-analyse/scripts/run_plan.R: runs the analysis plan declared in a surveyframe instrument and
 # saves an evidence bundle.
 #
 # Usage:

@@ -14,8 +14,8 @@ The script writes `cases.tsv` with 1 row per output field and exits 0 when no fi
 |---|---|---|
 | 1 Likert scale study | demo `likert_scale` | The declared plan runs complete, the run summary records 55 rows and labels the data as a demo, every report number and sentence traces to evidence and an altered number stops the report. |
 | 2 Mixed open and closed survey | demo `open_text` | The exit code reflects incomplete results and saved warnings, each incomplete result has a reason, text methods run and report numbers trace to evidence. |
-| 3 Qualtrics export | `skills/surveyframe-bridge/examples/qualtrics_synthetic.csv` | The crosswalk waits for review, the 7 Qualtrics metadata columns are recognised, an approved crosswalk converts against an author-written instrument, rows and values survive a strict read and the raw export is unchanged. |
-| 4 LimeSurvey export | `skills/surveyframe-bridge/examples/limesurvey_synthetic.csv` | The crosswalk waits for review, sub-question columns are noted as a possible multi-select and a value map or a HOLD decision stops the header-only conversion. |
+| 3 Qualtrics export | `tests/fixtures/bridge/qualtrics_synthetic.csv` | The crosswalk waits for review, the 7 Qualtrics metadata columns are recognised, an approved crosswalk converts against an author-written instrument, rows and values survive a strict read and the raw export is unchanged. |
+| 4 LimeSurvey export | `tests/fixtures/bridge/limesurvey_synthetic.csv` | The crosswalk waits for review, sub-question columns are noted as a possible multi-select and a value map or a HOLD decision stops the header-only conversion. |
 | 5 Articles-to-questionnaire draft | demo `citing_sources` with `articles-register.tsv` | The draft validates, every item has a register row with its exact wording, cited keys exist in the instrument and no row claims a source, validation or adaptation that the record does not support. |
 
 ## Scoring

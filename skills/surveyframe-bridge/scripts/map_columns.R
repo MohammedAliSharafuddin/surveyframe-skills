@@ -1,4 +1,4 @@
-# map_columns.R: proposes a column crosswalk for an exported response file.
+# skills/surveyframe-bridge/scripts/map_columns.R: proposes a column crosswalk for an exported response file.
 # Every proposal requires researcher review.
 #
 # Usage:

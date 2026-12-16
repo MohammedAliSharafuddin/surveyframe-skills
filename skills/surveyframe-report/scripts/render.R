@@ -1,4 +1,4 @@
-# render.R: renders a report from saved surveyframe evidence, with a plain
+# skills/surveyframe-report/scripts/render.R: renders a report from saved surveyframe evidence, with a plain
 # Markdown fallback when Quarto is absent.
 #
 # Usage:

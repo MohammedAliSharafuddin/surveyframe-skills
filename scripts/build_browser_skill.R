@@ -1,7 +1,9 @@
-# build_browser_skill.R: builds browser/surveyframe-browser.zip, the skill
+# scripts/build_browser_skill.R: builds browser/surveyframe-browser.zip, the skill
 # people upload to ChatGPT, Gemini or Claude, or checks the zip against its
 # sources. The zip holds browser/surveyframe-browser/SKILL.md and copies of
 # the shared references, so each reference has 1 source under skills/.
+#
+# Maintainer script for this repository. A study never needs to run it.
 #
 # Usage (from the repo root):
 #   Rscript scripts/build_browser_skill.R           write the zip
@@ -12,7 +14,8 @@
 #
 # Exit status: 0 written, or the zip matches its sources; 1 --check found a
 # file that differs, is missing or is extra; 2 could not run (not at the repo
-# root, no zip program, no zip to check, or R older than 4.5.0).
+# root, no zip program, no zip to check, or R older than 4.5.0 without the
+# openssl package).
 # Standard preamble: --help prints the header above and exits 0; any error exits 2.
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -29,8 +32,18 @@ name <- "surveyframe-browser"
 skill_md <- file.path("browser", name, "SKILL.md")
 zip_path <- file.path("browser", paste0(name, ".zip"))
 if (!file.exists(skill_md)) stop("Run this from the repo root.", call. = FALSE)
-if (!exists("sha256sum", envir = asNamespace("tools")))
-  stop("tools::sha256sum needs R 4.5.0 or later.", call. = FALSE)
+sha256_files <- function(paths) {
+  if (exists("sha256sum", envir = asNamespace("tools"))) {
+    return(unname(tools::sha256sum(paths)))
+  }
+  if (!requireNamespace("openssl", quietly = TRUE)) {
+    stop("Hashing needs R 4.5.0 or later, or the openssl package.", call. = FALSE)
+  }
+  vapply(paths, function(p) {
+    con <- file(p, "rb"); on.exit(close(con))
+    as.character(openssl::sha256(con))
+  }, character(1), USE.NAMES = FALSE)
+}
 
 # Path inside the skill folder, then its source in the repository.
 sources <- c(
@@ -48,7 +61,7 @@ sources <- c(
 )
 missing <- sources[!file.exists(sources)]
 if (length(missing)) stop("Missing source: ", paste(missing, collapse = ", "), call. = FALSE)
-digest <- function(paths) unname(tools::sha256sum(paths))
+digest <- sha256_files
 
 if ("--check" %in% args) {
   if (!file.exists(zip_path)) stop("No ", zip_path, " to check.", call. = FALSE)
@@ -77,7 +90,7 @@ dir.create(file.path(stage, name, "references"), recursive = TRUE)
 ok <- file.copy(sources, file.path(stage, name, names(sources)))
 if (!all(ok)) stop("Could not copy the sources.", call. = FALSE)
 out <- file.path(normalizePath(dirname(zip_path)), basename(zip_path))
-if (file.exists(out)) file.remove(out)
+if (file.exists(out)) invisible(file.remove(out))
 old <- setwd(stage)
 status <- system2("zip", c("-q", "-X", "-r", shQuote(out), name))
 setwd(old)
